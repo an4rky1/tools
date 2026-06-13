@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "S3ReadWriteProjectPrefix",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:ListBucket",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::nestjs-microservices-artifacts",
+        "arn:aws:s3:::nestjs-microservices-artifacts/uploads/*"
+      ]
+    },
+    {
+      "Sid": "S3DenyPublicAccess",
+      "Effect": "Deny",
+      "Action": "s3:PutObjectAcl",
+      "Condition": {
+        "StringLike": {
+          "s3:x-amz-acl": ["*public*"]
+        }
+      },
+      "Resource": "arn:aws:s3:::nestjs-microservices-artifacts/*"
+    }
+  ],
+  "Description": "Доступ приложения к S3 только в пределах директории uploads/. Включает явный запрет на установку публичных ACL для соответствия compliance."
+}

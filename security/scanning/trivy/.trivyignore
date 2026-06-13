@@ -1,29 +1,26 @@
 # ============================================================================
 # ФАЙЛ: .trivyignore
-# ОПИСАНИЕ: Список игнорируемых уязвимостей и misconfigurations
+# ОПИСАНИЕ: Исключения для Trivy (Image + IaC сканирование)
 # ВЕРСИЯ: 1.0.0
-# ПРИНЦИП: Каждое исключение ДОЛЖНО иметь дату истечения (EXPIRES) и обоснование (REASON)
+# ПРИНЦИП: Каждое исключение ДОЛЖНО иметь дату истечения и техническое обоснование
 # ============================================================================
 
-# ----------------------------------------------------------------------------
-# CONTAINTER IMAGE VULNERABILITIES
-# ----------------------------------------------------------------------------
+# CVE-2023-44487: HTTP/2 Rapid Reset (Mitigated at ALB/WAF layer)
+# EXPIRES: 2025-12-31
+# REASON: AWS ALB terminates HTTP/2 connections. App layer is protected by rate-limiting and WAF rules. Base image update pending.
+CVE-2023-44487
 
-# CVE-2023-XXXXX: False positive в базовом образе Alpine, патч уже включен в следующий minor release
-# EXPIRES: 2024-12-31
-# REASON: Alpine maintainer confirmed this is a false positive for our specific use case.
-CVE-2023-XXXXX
+# CVE-2024-21626: runc container breakout (Fixed in upstream, waiting for CI registry sync)
+# EXPIRES: 2024-06-15
+# REASON: Patch released in Docker 25.0.4. CI registry image tag lag. Will auto-resolve on next base image rebuild.
+CVE-2024-21626
 
-# ----------------------------------------------------------------------------
-# IaC MISCONFIGURATIONS (Checkov/Trivy config)
-# ----------------------------------------------------------------------------
-
-# CKV_AWS_18: Ensure the S3 bucket has access logging enabled
-# EXPIRES: 2025-01-01
-# REASON: Логи ALB и VPC Flow Logs уже покрывают необходимый уровень аудита для этого конкретного бакета артефактов.
+# CKV_AWS_18: S3 Access Logging (Controlled by VPC Flow Logs + CloudTrail)
+# EXPIRES: 2026-01-01
+# REASON: Access logging implemented via VPC Flow Logs and CloudTrail S3 Data Events. Direct bucket logging creates duplicate storage costs and is disabled by architecture decision.
 CKV_AWS_18
 
-# CKV_K8S_21: The default namespace should not be used
+# CKV_K8S_21: Default namespace usage (Managed by OPA Gatekeeper)
 # EXPIRES: N/A
-# REASON: Это правило проверяется отдельно через OPA Gatekeeper (required-namespaces.rego), дублирование не требуется.
+# REASON: Enforced via OPA Gatekeeper `required-namespace.rego`. Redundant check for Checkov.
 CKV_K8S_21

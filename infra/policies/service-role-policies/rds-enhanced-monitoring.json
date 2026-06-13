@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "EnhancedMonitoringMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:PutRetentionPolicy",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:*:123456789012:log-group:RDSOSMetrics"
+    }
+  ],
+  "Description": "Стандартная политика для роли RDS Enhanced Monitoring. Позволяет RDS агенту отправлять метрики ОС в CloudWatch Logs. Требуется для включения MonitoringInterval в RDS конфигурации."
+}
