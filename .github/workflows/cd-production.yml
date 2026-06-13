@@ -1,0 +1,78 @@
+# ============================================================================
+# WORKFLOW: CD Production
+# ОПИСАНИЕ: Непрерывная доставка в Production (требует ручного подтверждения или релиза)
+# ТРИГГЕРЫ: Создание релиза (release) или ручной запуск (workflow_dispatch)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+name: CD Production
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Тег образа для деплоя (например, v1.0.0)"
+        required: true
+        default: "latest"
+
+env:
+  AWS_REGION: "us-east-1"
+  AWS_ACCOUNT_ID: "123456789012"
+  CLUSTER_NAME: "nestjs-prod-eks"
+  NAMESPACE: "nestjs-production"
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production # Требует ручного approval в настройках GitHub
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-environment
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          aws-role-to-assume: "arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/github-actions-cd-prod-role"
+
+      - name: Determine Image Tag
+        id: vars
+        run: |
+          if [ "${{ github.event_name }}" == "release" ]; then
+            echo "IMAGE_TAG=${{ github.event.release.tag_name }}" >> $GITHUB_ENV
+          else
+            echo "IMAGE_TAG=${{ github.event.inputs.image_tag }}" >> $GITHUB_ENV
+          fi
+
+      - name: Build and Push Docker
+        uses: ./.github/actions/build-push-docker
+        with:
+          image-name: "nestjs-service"
+          image-tag: ${{ env.IMAGE_TAG }}
+          context: "."
+          dockerfile: "./docker/services/nestjs-base/Dockerfile"
+          aws-region: ${{ env.AWS_REGION }}
+          aws-account-id: ${{ env.AWS_ACCOUNT_ID }}
+
+      - name: Configure kubectl for EKS
+        run: |
+          aws eks update-kubeconfig --region ${{ env.AWS_REGION }} --name ${{ env.CLUSTER_NAME }} --alias production
+
+      - name: Deploy with Helm
+        uses: ./.github/actions/deploy-helm
+        with:
+          release-name: "nestjs-service-prod"
+          chart-path: "./k8s/charts/base-service"
+          namespace: ${{ env.NAMESPACE }}
+          values-file: "./k8s/charts/base-service/values-production.yaml"
+          wait: "true"
+
+      - name: Notify Slack
+        if: always()
+        uses: ./.github/actions/notify-slack
+        with:
+          status: ${{ job.status }}
+          job-name: "CD Production Deployment"
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}

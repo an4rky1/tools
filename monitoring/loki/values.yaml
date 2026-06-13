@@ -1,0 +1,54 @@
+# ============================================================================
+# HELM VALUES: Loki
+# ОПИСАНИЕ: Конфигурация агрегатора логов Loki для Kubernetes
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Scalable mode с хранением в S3 (или local для dev), 30 дней ретеншена
+# ============================================================================
+
+loki:
+  # Включение режима масштабируемости (read/write разделение)
+  deploymentMode: SimpleScalable
+
+  # Хранение конфигурации
+  storage:
+    type: s3
+    s3:
+      # В production использовать реальный bucket и IAM роль (IRSA)
+      s3: s3://nestjs-microservices-logs-prod-123456789012
+      region: us-east-1
+      s3ForcePathStyle: false
+
+  # Настройки ретенции (удаление старых логов для экономии)
+  retention_period: 30d
+
+  # Ресурсы для компонентов Loki
+  read:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+  write:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+  backend:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+# Отключаем встроенный promtail, так как мы установим его отдельно с кастомной конфигурацией
+promtail:
+  enabled: false

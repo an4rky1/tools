@@ -1,0 +1,30 @@
+# ============================================================================
+# ФАЙЛ: CODEOWNERS
+# ОПИСАНИЕ: Определение владельцев кода для автоматического назначения ревьюеров
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Каждый модуль имеет ответственных. Изменения требуют их аппрува.
+# ============================================================================
+
+# По умолчанию все изменения требуют ревью от команды DevOps
+* @nestjs-microservices/devops-team
+
+# Инфраструктура (Terraform)
+/infra/ @nestjs-microservices/infra-team @nestjs-microservices/devops-team
+/infra/modules/ @nestjs-microservices/infra-team
+/infra/environments/production/ @nestjs-microservices/tech-lead
+
+# Kubernetes манифесты и Helm чарты
+/k8s/ @nestjs-microservices/k8s-team @nestjs-microservices/devops-team
+/k8s/charts/base-service/ @nestjs-microservices/backend-team
+/k8s/manifests/rbac/ @nestjs-microservices/security-team
+
+# CI/CD конфигурации
+/.github/ @nestjs-microservices/devops-team
+/.github/workflows/security-scan.yml @nestjs-microservices/security-team
+
+# Docker конфигурации
+/docker/ @nestjs-microservices/devops-team @nestjs-microservices/backend-team
+
+# Документация
+/docs/ @nestjs-microservices/devops-team
+/README.md @nestjs-microservices/devops-team

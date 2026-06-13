@@ -1,0 +1,45 @@
+# ============================================================================
+# PROMETHEUS RULES: NestJS Applications
+# ОПИСАНИЕ: Алерты для бизнес-логики и здоровья NestJS микросервисов
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+groups:
+  - name: nestjs-apps.rules
+    rules:
+      # --- ЗАПИСЫВАЮЩИЕ ПРАВИЛА (Recording Rules) для оптимизации запросов ---
+      - record: job:http_requests_total:rate5m
+        expr: sum(rate(http_requests_total[5m])) by (job, namespace, method, route, status)
+
+      - record: job:http_request_duration_seconds:p95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le, job, namespace, route))
+
+      # --- ПРАВИЛА АЛЕРТИНГА ---
+      - alert: NestJSHighErrorRate
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) by (job, namespace) / sum(rate(http_requests_total[5m])) by (job, namespace) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "Высокий уровень ошибок (5xx) в {{ $labels.job }}"
+          description: "Уровень ошибок 5xx превышает 5% (текущее значение: {{ $value | humanizePercentage }}) в неймспейсе {{ $labels.namespace }}."
+
+      - alert: NestJSHighLatency
+        expr: job:http_request_duration_seconds:p95 > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "Высокая задержка (p95) в {{ $labels.job }}"
+          description: "95-й перцентиль времени ответа превышает 500мс (текущее значение: {{ $value | humanizeDuration }})."
+
+      - alert: NestJSPodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total{namespace=~"nestjs-.*"}[15m]) * 60 * 5 > 0
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Под {{ $labels.pod }} перезапускается"
+          description: "Контейнер {{ $labels.container }} в поде {{ $labels.pod }} перезапускается в среднем {{ $value | humanize }} раз в 5 минут."

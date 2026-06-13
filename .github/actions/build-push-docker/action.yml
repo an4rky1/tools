@@ -1,0 +1,60 @@
+# ============================================================================
+# COMPOSITE ACTION: Build and Push Docker Image
+# ОПИСАНИЕ: Сборка multi-stage Docker образа и отправка в Amazon ECR
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Использование docker buildx для кеширования и оптимизации
+# ============================================================================
+name: "Build and Push Docker"
+description: "Builds a Docker image and pushes it to AWS ECR"
+
+inputs:
+  image-name:
+    description: "Имя образа (например, nestjs-service)"
+    required: true
+  image-tag:
+    description: "Тег образа (например, sha-abc123 или v1.0.0)"
+    required: true
+  context:
+    description: "Путь к контексту сборки"
+    required: false
+    default: "."
+  dockerfile:
+    description: "Путь к Dockerfile"
+    required: false
+    default: "./docker/services/nestjs-base/Dockerfile"
+  aws-region:
+    description: "AWS Region"
+    required: false
+    default: "us-east-1"
+  aws-account-id:
+    description: "AWS Account ID"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    # 1. Аутентификация в ECR
+    - name: Login to Amazon ECR
+      id: login-ecr
+      uses: aws-actions/amazon-ecr-login@v2
+      with:
+        region: ${{ inputs.aws-region }}
+
+    # 2. Настройка Docker Buildx
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    # 3. Сборка и отправка образа
+    - name: Build and push Docker image
+      uses: docker/build-push-action@v5
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.dockerfile }}
+        push: true
+        tags: ${{ steps.login-ecr.outputs.registry }}/${{ inputs.aws-account-id }}/${{ inputs.image-name }}:${{ inputs.image-tag }}
+        # Кеширование для ускорения последующих сборок
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+        # Передача переменных сборки (если требуются в Dockerfile)
+        build-args: |
+          NODE_ENV=production

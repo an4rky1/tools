@@ -1,0 +1,34 @@
+# ============================================================================
+# HELM VALUES: Falco
+# ОПИСАНИЕ: Конфигурация системы обнаружения вторжений во время выполнения (Runtime Security)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Мониторинг системных вызовов (syscalls) через eBPF или kernel module
+# ============================================================================
+
+# --- ДВИЖОК ---
+driver:
+  # Использование eBPF предпочтительнее в современных ядрах (безопаснее и не требует пересборки модулей)
+  kind: ebpf
+  ebpf:
+    probe: "falco-probe-bpf"
+
+# --- ПРАВИЛА ---
+# Отключаем дефолтные правила, которые слишком шумные, и используем только кастомные
+defaultRules:
+  create: false
+
+# --- РЕСУРСЫ ---
+resources:
+  requests:
+    cpu: 100m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+# --- ИНТЕГРАЦИЯ С ALERTMANAGER (Опционально, через falcosidekick) ---
+falcosidekick:
+  enabled: true
+  config:
+    alertmanager:
+      hostport: "http://alertmanager.monitoring.svc.cluster.local:9093"

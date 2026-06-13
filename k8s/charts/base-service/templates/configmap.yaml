@@ -1,0 +1,15 @@
+# ============================================================================
+# РЕСУРС: v1 ConfigMap
+# ОПИСАНИЕ: Конфигурация приложения, не содержащая чувствительных данных
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "base-service.fullname" . }}-config
+  labels:
+    {{- include "base-service.labels" . | nindent 4 }}
+data:
+  {{- range $key, $val := .Values.configMap.data }}
+  {{ $key }}: {{ $val | quote }}
+  {{- end }}

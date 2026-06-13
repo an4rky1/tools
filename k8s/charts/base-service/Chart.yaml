@@ -1,0 +1,15 @@
+# ============================================================================
+# HELM CHART: Base Service
+# ОПИСАНИЕ: Универсальный чарт для развертывания NestJS микросервисов в EKS
+# ВЕРСИЯ: 1.0.0
+# API_VERSION: v2 (требует Helm 3)
+# ============================================================================
+apiVersion: v2
+name: base-service
+description: A Helm chart for NestJS microservices with HA, security, and observability defaults
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+
+# Зависимости будут добавлены на уровне ArgoCD App of Apps или в values,
+# чтобы избежать циклических зависимостей при установке базовых сервисов.

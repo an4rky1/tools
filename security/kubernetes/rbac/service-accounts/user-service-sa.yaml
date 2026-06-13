@@ -1,0 +1,13 @@
+# ============================================================================
+# Манифест: User Service Service Account
+# ============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: user-service-sa
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/name: user-service
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-user-service-role"
+automountServiceAccountToken: false

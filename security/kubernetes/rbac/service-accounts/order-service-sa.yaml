@@ -1,0 +1,13 @@
+# ============================================================================
+# Манифест: Order Service Service Account
+# ============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: order-service-sa
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/name: order-service
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-order-service-role"
+automountServiceAccountToken: false

@@ -1,0 +1,58 @@
+# ============================================================================
+# ФАЙЛ: .gitignore
+# ОПИСАНИЕ: Исключение временных, секретных и сгенерированных файлов из Git
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+# --- Terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+crash.log
+.terraform.lock.hcl
+
+# --- Kubernetes / Helm ---
+*.kubeconfig
+charts/*/charts/
+charts/*/templates/NOTES.txt
+
+# --- Node.js / NestJS ---
+node_modules/
+dist/
+build/
+coverage/
+.nyc_output/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- Secrets & Environment ---
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+secrets/
+
+# --- IDE & OS ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Python (для pre-commit и скриптов) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.pytest_cache/
+
+# --- Docker ---
+docker/localstack/localstack_data/

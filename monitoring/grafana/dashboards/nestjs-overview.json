@@ -1,0 +1,64 @@
+{
+  "title": "NestJS Application Overview",
+  "description": "Обзор ключевых метрик NestJS микросервисов: RPS, задержка, уровень ошибок",
+  "uid": "nestjs-overview",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "title": "HTTP Requests Rate (RPS)",
+      "description": "Количество HTTP запросов в секунду, разбитое по методам и статусам",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{namespace=~\"nestjs-.*\"}[5m])) by (method, status)",
+          "legendFormat": "{{method}} {{status}}"
+        }
+      ]
+    },
+    {
+      "title": "95th Percentile Latency",
+      "description": "95-й перцентиль времени ответа (в секундах) по всем эндпоинтам",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{namespace=~\"nestjs-.*\"}[5m])) by (le, route))",
+          "legendFormat": "{{route}}"
+        }
+      ]
+    },
+    {
+      "title": "Error Rate (5xx)",
+      "description": "Процент ошибок 5xx от общего количества запросов",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{status=~\"5..\", namespace=~\"nestjs-.*\"}[5m])) / sum(rate(http_requests_total{namespace=~\"nestjs-.*\"}[5m])) * 100",
+          "legendFormat": "Error Rate %"
+        }
+      ],
+      "thresholds": {
+        "steps": [
+          { "color": "green", "value": null },
+          { "color": "yellow", "value": 1 },
+          { "color": "red", "value": 5 }
+        ]
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "namespace",
+        "type": "query",
+        "query": "label_values(http_requests_total, namespace)",
+        "multi": true,
+        "includeAll": true
+      }
+    ]
+  }
+}

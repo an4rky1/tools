@@ -1,0 +1,32 @@
+# ============================================================================
+# ФАЙЛ: .checkov.yaml
+# ОПИСАНИЕ: Конфигурация Checkov для подавления известных false positives
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Запрет soft-fail в production CI/CD, явное указание исключений
+# ============================================================================
+
+# Отключаем режим "мягкого" провала. Любое нарушение (кроме skip) валит сборку.
+soft-fail: false
+
+# Фреймворки для сканирования
+framework:
+  - terraform
+  - kubernetes
+  - dockerfile
+
+# Исключения (skip) должны быть минимальными и обоснованными
+skip-check:
+  # CKV_AWS_18: S3 Access Logging (обосновано в .trivyignore, дублируем для checkov)
+  - CKV_AWS_18
+
+  # CKV_AWS_144: Ensure that S3 bucket has cross-region replication enabled
+  # REASON: Для staging/local окружений кросс-региональная репликация избыточна и неоправданно дорога.
+  - CKV_AWS_144
+
+  # CKV_K8S_15: Image Pull Policy should be Always
+  # REASON: Для локальной разработки (values-local.yaml) используется pullPolicy: Never для локальных образов.
+  - CKV_K8S_15
+
+# Путь к файлу с дополнительными игнорированиями (опционально)
+# skip-path:
+#   - "k8s/charts/base-service/values-local.yaml"

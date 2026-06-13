@@ -1,0 +1,39 @@
+# ============================================================================
+# FALCO CUSTOM RULES
+# ОПИСАНИЕ: Кастомные правила для обнаружения аномального поведения в контейнерах NestJS
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Детектирование shell-доступа, неожиданных процессов и записи в sensitive-директории
+# ============================================================================
+- rule: Unexpected Process in NestJS Container
+  desc: Detects execution of unexpected processes (like bash, sh, python) in NestJS containers
+  condition: >
+    container.image.repository contains "nestjs-service" and
+    proc.name in (bash, sh, python, python3, curl, wget) and
+    not proc.name in (node) # Разрешаем только node
+  output: >
+    Unexpected process spawned in NestJS container (user=%user.name command=%proc.cmdline container=%container.name image=%container.image.repository)
+  priority: CRITICAL
+  tags: [container, process, nestjs]
+
+- rule: Write to Sensitive Directory
+  desc: Detects write attempts to sensitive directories like /etc or /root
+  condition: >
+    evt.type in (open, openat, openat2) and
+    evt.is_open_write=true and
+    fd.typechar='f' and
+    (fd.name startswith /etc/ or fd.name startswith /root/)
+  output: >
+    Sensitive file opened for writing (user=%user.name command=%proc.cmdline file=%fd.name container=%container.name)
+  priority: WARNING
+  tags: [filesystem, mitre_persistence]
+
+- rule: Network Connection Outside Cluster CIDR
+  desc: Detects outbound network connections to non-internal IPs from NestJS containers
+  condition: >
+    evt.type = connect and
+    container.image.repository contains "nestjs-service" and
+    not fd.sip in (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
+  output: >
+    Outbound connection to external IP from NestJS container (dest_ip=%fd.sip dest_port=%fd.sport command=%proc.cmdline)
+  priority: NOTICE
+  tags: [network, mitre_exfiltration]

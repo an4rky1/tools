@@ -1,0 +1,42 @@
+# ============================================================================
+# РЕСУРС: networking.k8s.io/v1 NetworkPolicy
+# ОПИСАНИЕ: Изоляция пода: разрешен только входящий трафик от ingress-nginx и исходящий в интернет/DNS
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Default Deny + Selective Allow
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: { { include "base-service.fullname" . } }
+  labels: { { - include "base-service.labels" . | nindent 4 } }
+spec:
+  podSelector:
+    matchLabels: { { - include "base-service.selectorLabels" . | nindent 6 } }
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Разрешаем трафик только от контроллера Ingress (NGINX или ALB)
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx # Или alb-ingress, в зависимости от установки
+      ports:
+        - protocol: TCP
+          port: { { .Values.service.targetPort } }
+  egress:
+    # Разрешаем DNS-запросы (обязательно для работы большинства приложений)
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Разрешаем исходящий трафик во внешнюю сеть (для вызовов внешних API, AWS SDK)
+    # В строгой среде здесь можно указать конкретные IP-диапазоны или CIDR баз данных
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8 # Исключаем внутреннюю сеть VPC для предотвращения lateral movement (опционально, зависит от архитектуры)

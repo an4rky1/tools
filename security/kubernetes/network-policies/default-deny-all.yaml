@@ -1,0 +1,19 @@
+# ============================================================================
+# Манифест: Default Deny All Network Policy
+# ОПИСАНИЕ: Запрещает весь входящий и исходящий трафик по умолчанию в неймспейсе
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Security by Default (явное разрешение требуется для любого трафика)
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/part-of: security
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector: {} # Применяется ко всем подам в неймспейсе
+  policyTypes:
+    - Ingress
+    - Egress

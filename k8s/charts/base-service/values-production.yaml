@@ -1,0 +1,53 @@
+# ============================================================================
+# HELM VALUES: Production Environment Overrides
+# ОПИСАНИЕ: Строгие настройки для production среды (HA, безопасность, лимиты)
+# ============================================================================
+
+global:
+  environment: "production"
+
+replicaCount: 3
+
+image:
+  pullPolicy: Always # Гарантируем получение актуального образа по тегу/дайджесту
+
+serviceAccount:
+  annotations:
+    # Реальная роль будет подставлена через ArgoCD или Helm values
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-prod-role"
+
+ingress:
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:us-east-1:123456789012:certificate/prod-123"
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+  hosts:
+    - host: api.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+  requests:
+    cpu: 250m
+    memory: 512Mi
+
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 15
+  targetCPUUtilizationPercentage: 60
+
+podDisruptionBudget:
+  minAvailable: 2
+
+livenessProbe:
+  initialDelaySeconds: 30
+  periodSeconds: 30
+
+readinessProbe:
+  initialDelaySeconds: 10
+  periodSeconds: 15

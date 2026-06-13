@@ -1,0 +1,32 @@
+# ============================================================================
+# WORKFLOW: Helm Lint
+# ОПИСАНИЕ: Валидация синтаксиса и структуры всех Helm чартов
+# ТРИГГЕРЫ: Pull Request в main, затрагивающий директорию k8s/
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+name: Helm Lint
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "k8s/**"
+      - ".github/workflows/helm-lint.yml"
+
+jobs:
+  lint:
+    name: Lint Helm Charts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-environment
+        with:
+          node-version: "20"
+
+      - name: Run Helm Lint Script
+        run: |
+          chmod +x ./k8s/scripts/helm-lint.sh
+          ./k8s/scripts/helm-lint.sh

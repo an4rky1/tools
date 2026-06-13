@@ -1,0 +1,72 @@
+# ============================================================================
+# OTEL COLLECTOR CONFIGURATION
+# ОПИСАНИЕ: Унифицированный сбор, обработка и экспорт телеметрии (метрики, логи, трейсы)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Receivers -> Processors -> Exporters -> Service
+# ============================================================================
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: "opentelemetry-collector"
+          scrape_interval: 15s
+          static_configs:
+            - targets: ["localhost:8888"]
+
+processors:
+  # Ограничение памяти для предотвращения OOM
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  # Пакетная отправка данных для снижения нагрузки на сеть и бэкенд
+  batch:
+    timeout: 5s
+    send_batch_size: 1000
+
+  # Добавление атрибутов ресурса (например, имя кластера) ко всем данным
+  resource:
+    attributes:
+      - key: k8s.cluster.name
+        value: "nestjs-prod-eks"
+        action: upsert
+
+exporters:
+  # Экспорт трейсов в Jaeger
+  otlp/jaeger:
+    endpoint: "jaeger-collector.monitoring.svc.cluster.local:4317"
+    tls:
+      insecure: true
+
+  # Экспорт метрик в Prometheus
+  prometheusremotewrite:
+    endpoint: "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
+
+  # Экспорт логов в Loki (через OTLP HTTP)
+  otlphttp/loki:
+    endpoint: "http://loki-gateway.monitoring.svc.cluster.local/otlp"
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [otlp/jaeger]
+    metrics:
+      receivers: [otlp, prometheus]
+      processors: [memory_limiter, batch, resource]
+      exporters: [prometheusremotewrite]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, resource]
+      exporters: [otlphttp/loki]

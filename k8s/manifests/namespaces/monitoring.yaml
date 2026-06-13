@@ -1,0 +1,42 @@
+# ============================================================================
+# Манифест: Namespace + Quotas + Limits (Monitoring)
+# ОПИСАНИЕ: Выделенный namespace для стека наблюдаемости (Prometheus, Grafana, Loki)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Мониторинг не должен конфликтовать с бизнес-приложениями за ресурсы
+# ============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nestjs-monitoring
+  labels:
+    environment: monitoring
+    app.kubernetes.io/part-of: observability-stack
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: monitoring-quota
+  namespace: nestjs-monitoring
+spec:
+  hard:
+    requests.cpu: "15"
+    requests.memory: 24Gi
+    limits.cpu: "30"
+    limits.memory: 48Gi
+    pods: "80"
+    persistentvolumeclaims: "20" # Для хранения метрик и логов
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: monitoring-limits
+  namespace: nestjs-monitoring
+spec:
+  limits:
+    - default:
+        cpu: 1000m
+        memory: 1Gi
+      defaultRequest:
+        cpu: 250m
+        memory: 512Mi
+      type: Container

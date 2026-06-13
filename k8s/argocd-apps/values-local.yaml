@@ -1,0 +1,33 @@
+# ============================================================================
+# HELM VALUES: ArgoCD Apps Local Overrides
+# ОПИСАНИЕ: Упрощенная конфигурация для локальной разработки (Minikube/LocalStack)
+# ============================================================================
+
+global:
+  # В локальной среде репозиторий может быть локальным или тем же самым
+  repoURL: "https://github.com/nestjs-microservices/infra.git"
+  targetRevision: "main"
+
+project:
+  # В local разрешаем все неймспейсы для упрощения отладки
+  destinations:
+    - namespace: "*"
+      server: "https://kubernetes.default.svc"
+
+applications:
+  # Устанавливаем только базовые сервисы для local
+  - name: "infra-metrics-server"
+    namespace: "kube-system"
+    project: "nestjs-microservices"
+    chart: "infra-services/metrics-server"
+    valuesFile: "values.yaml"
+
+  - name: "app-api-gateway-local"
+    namespace: "nestjs-local"
+    project: "nestjs-microservices"
+    chart: "base-service"
+    valuesFile: "values-local.yaml"
+    extraValues:
+      image.repository: "api-gateway-local"
+      image.tag: "latest"
+      ingress.enabled: false

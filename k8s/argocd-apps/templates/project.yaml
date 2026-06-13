@@ -1,0 +1,31 @@
+# ============================================================================
+# РЕСУРС: argoproj.io/v1alpha1 AppProject
+# ОПИСАНИЕ: Определение проекта ArgoCD с ограничениями безопасности (Multi-tenant)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Least Privilege (запрет на создание опасных ресурсов, ограничение репозиториев)
+# ============================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: { { include "argocd-apps.projectName" . } }
+  namespace: argocd
+  labels:
+    app.kubernetes.io/managed-by: Helm
+spec:
+  description: { { .Values.project.description } }
+
+  # Разрешенные Git-репозитории (защита от supply chain атак)
+  sourceRepos: { { - toYaml .Values.project.sourceRepos | nindent 4 } }
+
+  # Разрешенные кластеры и неймспейсы для развертывания
+  destinations: { { - toYaml .Values.project.destinations | nindent 4 } }
+
+  # Запрет на создание ресурсов уровня кластера (безопасность)
+  clusterResourceWhitelist: []
+
+  # Черный список ресурсов в неймспейсах (защита от изменения квот и лимитов через ArgoCD)
+  namespaceResourceBlacklist:
+    { { - toYaml .Values.project.namespaceResourceBlacklist | nindent 4 } }
+
+  # Разрешить синхронизацию только если все ресурсы валидны
+  syncWindows: []

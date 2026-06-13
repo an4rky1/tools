@@ -1,0 +1,34 @@
+{
+  "title": "Ingress NGINX Controller",
+  "description": "Метрики контроллера Ingress: запросы, ошибки, задержка",
+  "uid": "ingress-nginx",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "title": "Request Rate by Status Code",
+      "description": "Количество запросов в секунду, сгруппированных по HTTP статусу",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(nginx_ingress_controller_requests[5m])) by (status)",
+          "legendFormat": "HTTP {{status}}"
+        }
+      ]
+    },
+    {
+      "title": "Request Latency (99th Percentile)",
+      "description": "99-й перцентиль времени обработки запроса контроллером",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le, ingress))",
+          "legendFormat": "{{ingress}}"
+        }
+      ]
+    }
+  ]
+}

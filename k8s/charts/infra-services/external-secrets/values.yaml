@@ -1,0 +1,26 @@
+# ============================================================================
+# HELM VALUES: External Secrets Operator
+# ОПИСАНИЕ: Синхронизация секретов из AWS Secrets Manager в Kubernetes Secrets
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Безопасное управление секретами без их хранения в Git
+# ============================================================================
+
+# --- УСТАНОВКА CRD ---
+installCRDs: true
+
+# --- КОНТРОЛЛЕР ---
+replicaCount: 2 # HA для production
+
+# --- SERVICE ACCOUNT (IRSA) ---
+serviceAccount:
+  create: true
+  name: "external-secrets"
+  annotations:
+    # ARN роли, созданной в Фазе 1.3 (IAM)
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-external-secrets-role"
+
+# --- НАБЛЮДАЕМОСТЬ ---
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true

@@ -1,0 +1,17 @@
+# ============================================================================
+# Манифест: API Gateway Service Account
+# ОПИСАНИЕ: Выделенный SA для API Gateway с отключенным автомонтированием токена
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Least Privilege + IRSA готовность
+# ============================================================================
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api-gateway-sa
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/name: api-gateway
+  annotations:
+    # ARN роли из Фазы 1.3 (IAM)
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-api-gateway-role"
+automountServiceAccountToken: false # Запрещаем монтирование токена по умолчанию

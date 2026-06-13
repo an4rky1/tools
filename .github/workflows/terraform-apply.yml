@@ -1,0 +1,54 @@
+# ============================================================================
+# WORKFLOW: Terraform Apply
+# ОПИСАНИЕ: Применение изменений Terraform при слиянии в main
+# ТРИГГЕРЫ: Push в main, затрагивающий директорию infra/
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+name: Terraform Apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform-apply.yml"
+
+env:
+  AWS_REGION: "us-east-1"
+  AWS_ACCOUNT_ID: "123456789012"
+  TF_WORKING_DIR: "infra/environments/production"
+
+jobs:
+  apply:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-environment
+        with:
+          terraform-version: "1.5.7"
+          aws-region: ${{ env.AWS_REGION }}
+          aws-role-to-assume: "arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/github-actions-tf-role"
+
+      - name: Terraform Plan (Generate tfplan)
+        uses: ./.github/actions/terraform-plan
+        with:
+          working-directory: ${{ env.TF_WORKING_DIR }}
+          tf-vars-file: "terraform.tfvars"
+
+      - name: Terraform Apply
+        uses: ./.github/actions/terraform-apply
+        with:
+          working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Notify Slack
+        if: always()
+        uses: ./.github/actions/notify-slack
+        with:
+          status: ${{ job.status }}
+          job-name: "Terraform Apply Production"
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}

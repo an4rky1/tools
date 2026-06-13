@@ -1,0 +1,45 @@
+# ============================================================================
+# Манифест: Namespace + Quotas + Limits (Production)
+# ОПИСАНИЕ: Создание изолированного namespace с жесткими квотами ресурсов
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Защита кластера от noisy-neighbor, гарантия доступности
+# ============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nestjs-production
+  labels:
+    environment: production
+    app.kubernetes.io/part-of: nestjs-microservices
+    istio-injection: disabled # Отключаем sidecar, если не используется
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: production-quota
+  namespace: nestjs-production
+spec:
+  hard:
+    requests.cpu: "20" # Максимум 20 vCPU запросов
+    requests.memory: 32Gi # Максимум 32 GiB RAM запросов
+    limits.cpu: "40" # Максимум 40 vCPU лимитов
+    limits.memory: 64Gi # Максимум 64 GiB RAM лимитов
+    pods: "100" # Максимум 100 подов в namespace
+    services: "50" # Максимум 50 сервисов
+    configmaps: "50"
+    secrets: "50"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: production-limits
+  namespace: nestjs-production
+spec:
+  limits:
+    - default: # Лимиты по умолчанию, если не указаны в Pod spec
+        cpu: 500m
+        memory: 512Mi
+      defaultRequest: # Запросы по умолчанию
+        cpu: 100m
+        memory: 256Mi
+      type: Container

@@ -1,0 +1,54 @@
+# ============================================================================
+# HELM VALUES: Jaeger
+# ОПИСАНИЕ: Конфигурация распределенной системы трассировки
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Production-ready setup с разделением компонентов (collector, query, ingester)
+# ============================================================================
+
+provisionDataStore:
+  cassandra: false
+  elasticsearch: true # Использование Elasticsearch для хранения спанов в production
+
+# --- COLLECTOR ---
+collector:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  service:
+    # Открываем порты OTLP для приема данных от OpenTelemetry Collector
+    otlp:
+      grpc:
+        name: otlp-grpc
+        port: 4317
+      http:
+        name: otlp-http
+        port: 4318
+
+# --- QUERY (UI) ---
+query:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+# --- AGENT (DaemonSet) ---
+# В современной архитектуре предпочтительнее использовать OpenTelemetry Collector вместо Jaeger Agent
+agent:
+  enabled: false
+
+# --- INGESTER ---
+ingester:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

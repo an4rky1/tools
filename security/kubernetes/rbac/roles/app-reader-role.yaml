@@ -1,0 +1,20 @@
+# ============================================================================
+# Манифест: App Reader Role
+# ОПИСАНИЕ: Разрешает чтение базовых ресурсов для sidecar-контейнеров или отладки
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: app-reader
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/part-of: security
+    app.kubernetes.io/component: rbac
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "pods", "pods/log", "services"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["endpoints"]
+    verbs: ["get", "list"]

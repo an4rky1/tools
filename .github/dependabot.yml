@@ -1,0 +1,62 @@
+# ============================================================================
+# ФАЙЛ: dependabot.yml
+# ОПИСАНИЕ: Конфигурация автоматического обновления зависимостей
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Еженедельная проверка обновлений для всех ключевых экосистем
+# ============================================================================
+version: 2
+updates:
+  # 1. GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "auto-merge"
+
+  # 2. Terraform (infrastructure)
+  - package-ecosystem: "terraform"
+    directory: "/infra"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "terraform"
+
+  # 3. npm (NestJS application)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "npm"
+    # Игнорируем мажорные обновления для критичных пакетов, требующие ручного ревью
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+
+  # 4. Docker (base images)
+  - package-ecosystem: "docker"
+    directory: "/docker/services/nestjs-base"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "02:00"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+      - "docker"

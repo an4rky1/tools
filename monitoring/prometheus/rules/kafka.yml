@@ -1,0 +1,37 @@
+# ============================================================================
+# PROMETHEUS RULES: Kafka (MSK)
+# ОПИСАНИЕ: Алерты для кластера Apache Kafka
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+groups:
+  - name: kafka.rules
+    rules:
+      - alert: KafkaUnderReplicatedPartitions
+        expr: kafka_server_replicamanager_underreplicatedpartitions > 0
+        for: 5m
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "Недореплицированные партиции в Kafka"
+          description: "Обнаружено {{ $value }} недореплицированных партиций. Это угрожает доступности данных."
+
+      - alert: KafkaOfflinePartitions
+        expr: kafka_controller_kafkacontroller_offlinepartitionscount > 0
+        for: 1m
+        labels:
+          severity: critical
+          team: data
+        annotations:
+          summary: "Офлайн партиции в Kafka"
+          description: "Обнаружено {{ $value }} офлайн партиций. Часть данных недоступна для чтения/записи."
+
+      - alert: KafkaHighConsumerLag
+        expr: kafka_consumergroup_lag > 10000
+        for: 10m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "Высокое отставание консюмера Kafka"
+          description: "Консюмер группа {{ $labels.consumergroup }} отстает на {{ $value }} сообщений."

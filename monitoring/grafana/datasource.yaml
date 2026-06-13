@@ -1,0 +1,25 @@
+# ============================================================================
+# GRAFANA DATASOURCE PROVISIONING
+# ОПИСАНИЕ: Конфигурация для автоматического создания источника данных Prometheus
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Prometheus устанавливается как источник данных по умолчанию
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1" # Метка для обнаружения sidecar-ом Grafana
+data:
+  datasource.yaml: |-
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+        access: proxy
+        isDefault: true
+        jsonData:
+          timeInterval: "15s"
+          httpMethod: "POST"

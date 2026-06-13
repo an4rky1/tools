@@ -1,0 +1,26 @@
+# ============================================================================
+# Манифест: Allow Ingress Network Policy
+# ОПИСАНИЕ: Разрешает входящий трафик только от контроллера Ingress (NGINX/ALB)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Внешний трафик должен проходить только через контролируемый шлюз
+# ============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-traffic
+  namespace: nestjs-production
+  labels:
+    app.kubernetes.io/part-of: security
+    app.kubernetes.io/component: network-policy
+spec:
+  podSelector: {} # Применяется ко всем подам, но сработает только если у пода есть соответствующий порт
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx # Или alb-ingress
+      ports:
+        - protocol: TCP
+          port: 3000 # Стандартный порт NestJS (можно переопределить в app-specific)

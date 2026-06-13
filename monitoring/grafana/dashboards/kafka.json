@@ -1,0 +1,52 @@
+{
+  "title": "Kafka (MSK) Cluster Metrics",
+  "description": "Метрики здоровья кластера Apache Kafka: лаг консюмеров, репликация",
+  "uid": "kafka",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "title": "Consumer Lag",
+      "description": "Отставание консюмер-групп от последнего доступного смещения (в сообщениях)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(kafka_consumergroup_lag) by (consumergroup, topic)",
+          "legendFormat": "{{consumergroup}} ({{topic}})"
+        }
+      ]
+    },
+    {
+      "title": "Under-Replicated Partitions",
+      "description": "Количество партиций, не имеющих достаточного количества реплик (критично!)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(kafka_server_replicamanager_underreplicatedpartitions)",
+          "legendFormat": "Under-Replicated"
+        }
+      ],
+      "thresholds": {
+        "steps": [
+          { "color": "green", "value": null },
+          { "color": "red", "value": 1 }
+        ]
+      }
+    },
+    {
+      "title": "Active Controllers",
+      "description": "Должен быть равен 1. Если >1 или 0, кластер нестабилен",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(kafka_controller_kafkacontroller_activecontrollercount)",
+          "legendFormat": "Active Controllers"
+        }
+      ]
+    }
+  ]
+}

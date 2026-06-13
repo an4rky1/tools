@@ -1,0 +1,34 @@
+{
+  "title": "Cluster Cost Allocation (Estimation)",
+  "description": "Оценка распределения затрат на основе запрошенных ресурсов CPU и Memory",
+  "uid": "cost-analysis",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "1h",
+  "panels": [
+    {
+      "title": "CPU Requests by Namespace",
+      "description": "Распределение запрошенных CPU ядер по неймспейсам (прокси для стоимости вычислений)",
+      "type": "piechart",
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(kube_pod_container_resource_requests{resource=\"cpu\", unit=\"core\"}) by (namespace)",
+          "legendFormat": "{{namespace}}"
+        }
+      ]
+    },
+    {
+      "title": "Memory Requests by Namespace",
+      "description": "Распределение запрошенной памяти по неймспейсам (в GiB)",
+      "type": "piechart",
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(kube_pod_container_resource_requests{resource=\"memory\", unit=\"byte\"}) by (namespace) / 1024 / 1024 / 1024",
+          "legendFormat": "{{namespace}}"
+        }
+      ]
+    }
+  ]
+}

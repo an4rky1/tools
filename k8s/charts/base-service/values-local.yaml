@@ -1,0 +1,36 @@
+# ============================================================================
+# HELM VALUES: Local Environment Overrides
+# ОПИСАНИЕ: Упрощенная конфигурация для локальной разработки (Minikube/LocalStack)
+# ============================================================================
+
+global:
+  environment: "local"
+
+replicaCount: 1
+
+image:
+  repository: "nestjs-service-local"
+  tag: "latest"
+  pullPolicy: Never # Используем локально собранный образ
+
+ingress:
+  enabled: false # В local обычно используется port-forward или NodePort
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 128Mi
+
+configMap:
+  data:
+    NODE_ENV: "development"
+    LOG_LEVEL: "debug"

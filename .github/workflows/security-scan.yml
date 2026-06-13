@@ -1,0 +1,102 @@
+# ============================================================================
+# WORKFLOW: Security Scan (Scheduled & PR)
+# ОПИСАНИЕ: Глубокое сканирование кода, зависимостей и IaC на уязвимости
+# ТРИГГЕРЫ: Еженедельно по расписанию, а также при создании PR в main
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+name: Security Scan
+
+on:
+  schedule:
+    # Запуск каждый понедельник в 02:00 UTC
+    - cron: "0 2 * * 1"
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "infra/**"
+      - "k8s/**"
+      - "docker/**"
+      - "package.json"
+      - "package-lock.json"
+
+env:
+  AWS_REGION: "us-east-1"
+  AWS_ACCOUNT_ID: "123456789012"
+
+jobs:
+  # --- СКАНИРОВАНИЕ INFRASTRUCTURE AS CODE (Terraform + K8s) ---
+  iac-scan:
+    name: IaC Security Scan (Checkov)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: .
+          framework: terraform,kubernetes,dockerfile
+          quiet: true
+          output_format: sarif
+          output_file_path: checkov-results.sarif
+          # Игнорируем известные и принятые риски, задокументированные в .checkov.yml
+          config_file: .github/.checkov.yml
+
+      - name: Upload Checkov results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: checkov-results.sarif
+
+  # --- СКАНИРОВАНИЕ ЗАВИСИМОСТЕЙ (NPM) ---
+  dependency-scan:
+    name: Dependency Scan (Trivy FS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-fs-results.sarif"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+
+      - name: Upload Trivy FS results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-fs-results.sarif"
+
+  # --- СКАНИРОВАНИЕ DOCKER ОБРАЗОВ (если есть изменения в docker/) ---
+  image-scan:
+    name: Docker Image Scan (Trivy)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'security-scan-required')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image for scanning
+        run: |
+          docker build -t nestjs-service-scan:latest -f docker/services/nestjs-base/Dockerfile .
+
+      - name: Run Trivy image scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "nestjs-service-scan:latest"
+          format: "sarif"
+          output: "trivy-image-results.sarif"
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+
+      - name: Upload Trivy Image results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: "trivy-image-results.sarif"

@@ -1,0 +1,37 @@
+# ============================================================================
+# PROMETHEUS RULES: AWS Infrastructure
+# ОПИСАНИЕ: Алерты для компонентов AWS (ALB, NAT Gateway, EBS) через CloudWatch Exporter
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+groups:
+  - name: infrastructure.rules
+    rules:
+      - alert: ALBHigh5xxErrors
+        expr: sum(rate(aws_alb_httpcode_elb_5xx_sum[5m])) by (LoadBalancer) > 10
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Высокий уровень 5xx ошибок на ALB {{ $labels.LoadBalancer }}"
+          description: "ALB генерирует более 10 ошибок 5xx в секунду."
+
+      - alert: NATGatewayPortExhaustion
+        expr: aws_natgateway_port_allocation_error_count > 0
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Исчерпание портов NAT Gateway"
+          description: "NAT Gateway испытывает нехватку портов для новых соединений."
+
+      - alert: RDSLowStorageSpace
+        expr: (aws_rds_free_storage_space_average / aws_rds_allocated_storage_average) * 100 < 15
+        for: 15m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "Мало свободного места на RDS {{ $labels.DBInstanceIdentifier }}"
+          description: "Свободное место на диске RDS менее 15% (текущее значение: {{ $value | humanizePercentage }})."

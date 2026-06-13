@@ -1,0 +1,56 @@
+# ============================================================================
+# ALERTMANAGER CONFIGURATION
+# ОПИСАНИЕ: Маршрутизация алертов и настройки уведомлений
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Группировка по алерту и неймспейсу, подавление дубликатов
+# ============================================================================
+global:
+  resolve_timeout: 5m
+  slack_api_url: "https://hooks.slack.com/services/T12345678/B12345678/abcdefghijklmnopqrstuvwx" # Заменяется через External Secrets в production
+
+route:
+  group_by: ["alertname", "namespace", "team"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: "default-receiver"
+  routes:
+    # Критичные алерты для команды Platform идут в отдельный канал
+    - match:
+        severity: critical
+        team: platform
+      receiver: "platform-critical"
+    # Алeрты базы данных идут команде Database
+    - match:
+        team: database
+      receiver: "database-team"
+
+receivers:
+  - name: "default-receiver"
+    slack_configs:
+      - channel: "#alerts-general"
+        send_resolved: true
+        title: "{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}"
+        text: "{{ .CommonAnnotations.description }}"
+
+  - name: "platform-critical"
+    slack_configs:
+      - channel: "#alerts-platform-critical"
+        send_resolved: true
+        title: "🚨 CRITICAL: {{ .CommonLabels.alertname }}"
+        text: '{{ .CommonAnnotations.description }}\nCluster: {{ .CommonLabels.cluster }}'
+
+  - name: "database-team"
+    slack_configs:
+      - channel: "#alerts-database"
+        send_resolved: true
+        title: "🗄️ DB Alert: {{ .CommonLabels.alertname }}"
+        text: "{{ .CommonAnnotations.description }}"
+
+# Подавление алертов: если узел не готов, не алертить о каждом поде на этом узле
+inhibit_rules:
+  - source_match:
+      alertname: KubernetesNodeNotReady
+    target_match:
+      alertname: NestJSPodCrashLooping
+    equal: ["node"]

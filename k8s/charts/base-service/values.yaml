@@ -1,0 +1,123 @@
+# ============================================================================
+# HELM VALUES: Default Configuration
+# ОПИСАНИЕ: Базовые значения, подходящие для staging среды
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+# --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ ---
+global:
+  projectName: "nestjs-microservices"
+  environment: "staging"
+
+# --- ОСНОВНЫЕ ПАРАМЕТРЫ ---
+replicaCount: 2
+
+image:
+  # Реалистичный ECR репозиторий (заменяется в CI/CD или values-production)
+  repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/nestjs-service"
+  pullPolicy: IfNotPresent
+  tag: "v1.0.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# --- SERVICE ACCOUNT (Для IRSA) ---
+serviceAccount:
+  create: true
+  annotations: {}
+    # eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-app-role"
+  name: ""
+
+# --- БЕЗОПАСНОСТЬ КОНТЕЙНЕРА ---
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# --- СЕРВИС ---
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+# --- INGRESS (AWS ALB) ---
+ingress:
+  enabled: true
+  className: "alb"
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: "/health"
+    alb.ingress.kubernetes.io/healthcheck-port: "3000"
+  hosts:
+    - host: api.staging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  #  - secretName: chart-example-tls
+  #    hosts:
+  #      - chart-example.local
+
+# --- РЕСУРСЫ (Обязательны для production) ---
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+# --- АВТОМАСШТАБИРОВАНИЕ (HPA) ---
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# --- POD DISRUPTION BUDGET (PDB) ---
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# --- ПРОБЫ (Probes) ---
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 3000
+  initialDelaySeconds: 15
+  periodSeconds: 20
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 3000
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# --- КОНФИГУРАЦИЯ ПРИЛОЖЕНИЯ ---
+configMap:
+  data:
+    NODE_ENV: "staging"
+    PORT: "3000"
+    LOG_LEVEL: "info"
+
+# --- СЕКРЕТЫ (Интеграция с External Secrets) ---
+secret:
+  enabled: true
+  data: {}
+  # externalSecretName: "nestjs-service-secrets" # Имя ExternalSecret ресурса

@@ -1,0 +1,37 @@
+# ============================================================================
+# PROMETHEUS RULES: Kubernetes Cluster
+# ОПИСАНИЕ: Алерты для здоровья узлов, подов и ресурсов кластера EKS
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+groups:
+  - name: kubernetes.rules
+    rules:
+      - alert: KubernetesNodeNotReady
+        expr: kube_node_status_condition{condition="Ready", status="true"} == 0
+        for: 10m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Узел {{ $labels.node }} не готов"
+          description: "Узел {{ $labels.node }} находится в состоянии NotReady более 10 минут."
+
+      - alert: KubernetesPodOOMKilled
+        expr: kube_pod_container_status_terminated_reason{reason="OOMKilled"} == 1
+        for: 0m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "Под {{ $labels.pod }} убит из-за нехватки памяти (OOM)"
+          description: "Контейнер {{ $labels.container }} в поде {{ $labels.pod }} был завершен с причиной OOMKilled."
+
+      - alert: KubernetesHighMemoryUsage
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Высокое использование памяти в {{ $labels.pod }}"
+          description: "Использование памяти превышает 85% от лимита (текущее значение: {{ $value | humanizePercentage }})."

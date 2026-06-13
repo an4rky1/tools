@@ -1,0 +1,27 @@
+# ============================================================================
+# COMPOSITE ACTION: Terraform Apply
+# ОПИСАНИЕ: Применение запланированных изменений Terraform
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Применяет только предварительно созданный план (tfplan)
+# ============================================================================
+name: "Terraform Apply"
+description: "Runs terraform apply using the generated plan file"
+
+inputs:
+  working-directory:
+    description: "Директория с конфигурацией Terraform"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Terraform Apply
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        # Проверяем наличие файла плана перед применением
+        if [ ! -f "tfplan" ]; then
+          echo "❌ Файл tfplan не найден. Сначала выполните terraform plan."
+          exit 1
+        fi
+        terraform apply -input=false -auto-approve tfplan

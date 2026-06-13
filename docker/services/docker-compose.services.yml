@@ -1,0 +1,95 @@
+# ============================================================================
+# COMPOSE: NestJS Microservices Local Development
+# ОПИСАНИЕ: Оркестрация локальных микросервисов для разработки
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Использование локальных образов, маппинг портов, зависимости от LocalStack
+# ============================================================================
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # API GATEWAY
+  # ----------------------------------------------------------------------------
+  api-gateway:
+    build:
+      context: ../.. # Контекст - корень репозитория для доступа ко всему коду
+      dockerfile: docker/services/nestjs-base/Dockerfile
+    container_name: nestjs-api-gateway
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - USER_SERVICE_URL=http://user-service:3000
+      - ORDER_SERVICE_URL=http://order-service:3000
+    depends_on:
+      - user-service
+      - order-service
+    networks:
+      - nestjs-network
+
+  # ----------------------------------------------------------------------------
+  # USER SERVICE
+  # ----------------------------------------------------------------------------
+  user-service:
+    build:
+      context: ../..
+      dockerfile: docker/services/nestjs-base/Dockerfile
+    container_name: nestjs-user-service
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_HOST=localstack # LocalStack эмулирует RDS
+      - DATABASE_PORT=4566
+      - REDIS_HOST=localstack
+      - REDIS_PORT=4566
+    depends_on:
+      - localstack
+    networks:
+      - nestjs-network
+
+  # ----------------------------------------------------------------------------
+  # ORDER SERVICE
+  # ----------------------------------------------------------------------------
+  order-service:
+    build:
+      context: ../..
+      dockerfile: docker/services/nestjs-base/Dockerfile
+    container_name: nestjs-order-service
+    ports:
+      - "3003:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_HOST=localstack
+      - DATABASE_PORT=4566
+      - KAFKA_BROKERS=localstack:4566
+    depends_on:
+      - localstack
+    networks:
+      - nestjs-network
+
+  # ----------------------------------------------------------------------------
+  # LOCALSTACK (Эмулятор AWS)
+  # ----------------------------------------------------------------------------
+  localstack:
+    image: localstack/localstack:3.0.2
+    container_name: nestjs-localstack
+    ports:
+      - "4566:4566" # Единый порт для всех сервисов AWS
+    environment:
+      - SERVICES=s3,rds,elasticache,kms,secretsmanager,sqs,sns
+      - DEBUG=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh" # Инициализация при старте
+    networks:
+      - nestjs-network
+
+networks:
+  nestjs-network:
+    driver: bridge
+    name: nestjs-local-dev

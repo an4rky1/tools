@@ -1,0 +1,71 @@
+# ============================================================================
+# COMPOSITE ACTION: Notify Slack
+# ОПИСАНИЕ: Отправка уведомлений о статусе CI/CD пайплайна в Slack
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Форматированное сообщение с цветовой индикацией статуса
+# ============================================================================
+name: "Notify Slack"
+description: "Sends a formatted message to a Slack channel"
+
+inputs:
+  status:
+    description: "Статус джобы (success, failure, cancelled)"
+    required: true
+  job-name:
+    description: "Имя джобы или этапа"
+    required: true
+  slack-webhook-url:
+    description: "URL вебхука Slack"
+    required: true
+  repository:
+    description: "Имя репозитория"
+    required: false
+    default: ${{ github.repository }}
+  ref:
+    description: "Git reference (branch or tag)"
+    required: false
+    default: ${{ github.ref }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Send Slack Notification
+      uses: slackapi/slack-github-action@v1.25.0
+      with:
+        payload: |
+          {
+            "text": "CI/CD Pipeline Update",
+            "blocks": [
+              {
+                "type": "header",
+                "text": {
+                  "type": "plain_text",
+                  "text": "${{ inputs.status == 'success' && '✅ Успех' || (inputs.status == 'failure' && '❌ Ошибка' || '⚠️ Отмена') }}: ${{ inputs.job-name }}"
+                }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Репозиторий:*\n${{ inputs.repository }}"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Ветка:*\n${{ inputs.ref }}"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Автор:*\n${{ github.actor }}"
+                  },
+                  {
+                    "type": "mrkdwn",
+                    "text": "*Ссылка:*\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|Открыть Actions>"
+                  }
+                ]
+              }
+            ]
+          }
+      env:
+        SLACK_WEBHOOK_URL: ${{ inputs.slack-webhook-url }}
+        SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK

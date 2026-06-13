@@ -1,0 +1,47 @@
+{
+  "title": "Kubernetes Cluster Overview",
+  "description": "Общая картина использования ресурсов кластера EKS: узлы, поды, перезапуски",
+  "uid": "k8s-cluster",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "title": "Node CPU Usage",
+      "description": "Процент использования CPU на каждом узле кластера",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "title": "Node Memory Usage",
+      "description": "Процент использования оперативной памяти на узлах",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "100 * (1 - ((avg_over_time(node_memory_MemFree_bytes[5m]) + avg_over_time(node_memory_Cached_bytes[5m]) + avg_over_time(node_memory_Buffers_bytes[5m])) / avg_over_time(node_memory_MemTotal_bytes[5m])))",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "title": "Pod Restarts (Last 1h)",
+      "description": "Количество перезапусков подов за последний час (индикатор нестабильности)",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=~\"nestjs-.*\"}[1h])) by (namespace, pod) > 0",
+          "format": "table",
+          "instant": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+# ============================================================================
+# HELM VALUES: External DNS
+# ОПИСАНИЕ: Автоматическое управление записями Route53 на основе Ingress ресурсов
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Интеграция с AWS через IRSA, политика синхронизации
+# ============================================================================
+
+# --- ПРОВАЙДЕР ---
+provider: aws
+
+# --- ПОЛИТИКА ---
+# "sync" удаляет записи в Route53, если Ingress удален из кластера
+policy: sync
+
+# --- ИСТОЧНИКИ ---
+sources:
+  - ingress
+  - service
+
+# --- НАСТРОЙКИ AWS ---
+aws:
+  region: "us-east-1"
+  # Ограничение зоны для безопасности (опционально, но рекомендуется)
+  # zoneIdFilters: ["Z1234567890ABC"]
+
+# --- SERVICE ACCOUNT (IRSA) ---
+serviceAccount:
+  create: true
+  name: "external-dns"
+  annotations:
+    # ARN роли, созданной в Фазе 1.3 (IAM)
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-external-dns-role"
+
+# --- НАБЛЮДАЕМОСТЬ ---
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true

@@ -1,0 +1,38 @@
+# ============================================================================
+# PROMETHEUS RULES: PostgreSQL (RDS)
+# ОПИСАНИЕ: Алерты для базы данных PostgreSQL (через RDS Exporter или CloudWatch Exporter)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+groups:
+  - name: postgresql.rules
+    rules:
+      - alert: PostgreSQLHighConnections
+        # Предполагается наличие метрики от postgres_exporter или cloudwatch
+        expr: pg_stat_activity_count > 150
+        for: 5m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "Высокое количество подключений к PostgreSQL"
+          description: "Количество активных подключений превышает 150 (текущее значение: {{ $value }})."
+
+      - alert: PostgreSQLReplicationLag
+        expr: pg_replication_lag_seconds > 10
+        for: 5m
+        labels:
+          severity: critical
+          team: database
+        annotations:
+          summary: "Задержка репликации PostgreSQL"
+          description: "Задержка репликации превышает 10 секунд (текущее значение: {{ $value | humanizeDuration }})."
+
+      - alert: PostgreSQLDeadTuples
+        expr: pg_stat_user_tables_n_dead_tup > 100000
+        for: 15m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "Высокое количество dead tuples в PostgreSQL"
+          description: "Количество dead tuples превышает 100,000. Требуется запуск VACUUM."

@@ -1,0 +1,48 @@
+# ============================================================================
+# ФАЙЛ: .pre-commit-config.yaml
+# ОПИСАНИЕ: Автоматическая проверка кода перед коммитом
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Fail fast на локальной машине разработчика
+# ============================================================================
+repos:
+  # 1. Базовые проверки
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: ["--allow-multiple-documents"]
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  # 2. Terraform
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.83.5
+    hooks:
+      - id: terraform_fmt
+      - id: terraform_validate
+      - id: terraform_docs
+        args: ["--args=--lockfile=false"]
+
+  # 3. Безопасность (Checkov)
+  - repo: https://github.com/bridgecrewio/checkov.git
+    rev: 3.1.50
+    hooks:
+      - id: checkov
+        args: ["--compact", "--framework", "terraform,kubernetes,dockerfile"]
+
+  # 4. Bash скрипты
+  - repo: https://github.com/openstack/bashate
+    rev: 2.1.1
+    hooks:
+      - id: bashate
+        args: ["--ignore=E006"] # Игнорируем длину строки > 79 символов
+
+  # 5. Секреты (Trivy)
+  - repo: https://github.com/aquasecurity/trivy
+    rev: v0.47.0
+    hooks:
+      - id: trivyfs
+        args: ["--severity", "CRITICAL,HIGH", "--exit-code", "1"]

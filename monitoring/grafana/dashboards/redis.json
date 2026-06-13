@@ -1,0 +1,57 @@
+{
+  "title": "Redis (ElastiCache) Metrics",
+  "description": "Метрики производительности кластера Redis: память, хиты, клиенты",
+  "uid": "redis",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "title": "Memory Usage",
+      "description": "Использование оперативной памяти Redis в байтах",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "redis_memory_used_bytes",
+          "legendFormat": "Used Memory"
+        },
+        {
+          "expr": "redis_memory_max_bytes",
+          "legendFormat": "Max Memory"
+        }
+      ]
+    },
+    {
+      "title": "Cache Hit Rate",
+      "description": "Процент успешных обращений к кэшу (hits / (hits + misses))",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m])) * 100",
+          "legendFormat": "Hit Rate %"
+        }
+      ],
+      "thresholds": {
+        "steps": [
+          { "color": "red", "value": null },
+          { "color": "yellow", "value": 80 },
+          { "color": "green", "value": 95 }
+        ]
+      }
+    },
+    {
+      "title": "Connected Clients",
+      "description": "Количество активных клиентских подключений",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "redis_connected_clients",
+          "legendFormat": "Clients"
+        }
+      ]
+    }
+  ]
+}

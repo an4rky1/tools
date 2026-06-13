@@ -1,0 +1,64 @@
+# ============================================================================
+# COMPOSITE ACTION: Setup Environment
+# ОПИСАНИЕ: Унифицированная настройка окружения для всех CI/CD джоб
+# ВЕРСИЯ: 1.0.0
+# ТРЕБОВАНИЯ: Node.js, Terraform, Helm, AWS CLI, kubectl
+# ============================================================================
+name: "Setup Environment"
+description: "Installs and configures Node.js, Terraform, Helm, AWS CLI, and kubectl"
+
+inputs:
+  node-version:
+    description: "Версия Node.js"
+    required: false
+    default: "20"
+  terraform-version:
+    description: "Версия Terraform"
+    required: false
+    default: "1.5.7"
+  aws-region:
+    description: "AWS Region"
+    required: false
+    default: "us-east-1"
+  aws-role-to-assume:
+    description: "ARN роли AWS для аутентификации через OIDC"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    # 1. Настройка Node.js с кешированием зависимостей
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: "npm"
+        cache-dependency-path: "**/package-lock.json"
+
+    # 2. Настройка Terraform
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: ${{ inputs.terraform-version }}
+        terraform_wrapper: false # Отключаем wrapper для прямого доступа к exit codes
+
+    # 3. Настройка Helm
+    - name: Setup Helm
+      uses: azure/setup-helm@v4
+      with:
+        version: "v3.13.0"
+
+    # 4. Аутентификация в AWS (через OIDC или статические ключи)
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ inputs.aws-role-to-assume }}
+        aws-region: ${{ inputs.aws-region }}
+        # Если role-to-assume не передан, action использует стандартные переменные окружения AWS_ACCESS_KEY_ID и т.д.
+
+    # 5. Настройка kubectl для взаимодействия с EKS
+    - name: Setup kubectl
+      uses: azure/setup-kubectl@v4
+      with:
+        version: "v1.28.0"

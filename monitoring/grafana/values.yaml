@@ -1,0 +1,52 @@
+# ============================================================================
+# HELM VALUES: Grafana
+# ОПИСАНИЕ: Конфигурация Grafana с включенным автоматическим provisioning дашбордов
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Stateful, интеграция с Prometheus, загрузка дашбордов из ConfigMaps
+# ============================================================================
+
+# --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ ---
+global:
+  namespaceOverride: "monitoring"
+
+# --- ОСНОВНАЯ КОНФИГУРАЦИЯ GRAFANA ---
+grafana:
+  adminPassword: "prom-operator" # В production заменять через External Secrets!
+  
+  # Включение persistence для сохранения пользовательских настроек
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: "gp3"
+    size: 10Gi
+
+  # --- DATASOURCES ---
+  # Автоматическое добавление Prometheus как источника данных
+  sidecar:
+    datasources:
+      enabled: true
+      label: grafana_datasource
+      searchNamespace: ALL
+
+  # --- DASHBOARDS ---
+  # Автоматическая загрузка дашбордов из ConfigMaps с меткой grafana_dashboard
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard2
+      folder: "NestJS Microservices"
+      searchNamespace: ALL
+
+  # --- РЕСУРСЫ ---
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # --- БЕЗОПАСНОСТЬ ---
+  # Отключаем анонимный доступ в production
+  admin:
+    existingSecret: "" # В production использовать внешний секрет

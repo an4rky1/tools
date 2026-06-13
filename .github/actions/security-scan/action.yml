@@ -1,0 +1,49 @@
+# ============================================================================
+# COMPOSITE ACTION: Security Scan
+# ОПИСАНИЕ: Сканирование кода, зависимостей и IaC на уязвимости
+# ВЕРСИЯ: 1.0.0
+# ИНСТРУМЕНТЫ: Trivy (Image/FS), Checkov (Terraform/K8s)
+# ============================================================================
+name: "Security Scan"
+description: "Runs Trivy and Checkov security scans"
+
+inputs:
+  image-name:
+    description: "Имя образа для сканирования Trivy"
+    required: false
+    default: ""
+  scan-dir:
+    description: "Директория для сканирования файловой системы"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    # 1. Сканирование файловой системы и зависимостей (Trivy FS)
+    - name: Trivy File System Scan
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: "fs"
+        scan-ref: ${{ inputs.scan-dir }}
+        format: "sarif"
+        output: "trivy-fs-results.sarif"
+        severity: "CRITICAL,HIGH"
+        ignore-unfixed: true
+
+    # 2. Загрузка результатов Trivy FS в GitHub Security Tab
+    - name: Upload Trivy FS Scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: "trivy-fs-results.sarif"
+
+    # 3. Сканирование инфраструктуры как кода (Checkov)
+    - name: Checkov IaC Scan
+      uses: bridgecrewio/checkov-action@master
+      with:
+        directory: ${{ inputs.scan-dir }}
+        framework: terraform,kubernetes
+        quiet: true # Показывать только failed checks
+        output_format: cli
+        # В production можно добавить: soft_fail: false

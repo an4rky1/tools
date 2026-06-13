@@ -1,0 +1,12 @@
+# ============================================================================
+# HELM CHART: ArgoCD Apps (App of Apps)
+# ОПИСАНИЕ: Корневой чарт для декларативного управления всеми приложениями в кластере
+# ВЕРСИЯ: 1.0.0
+# API_VERSION: v2 (требует Helm 3)
+# ============================================================================
+apiVersion: v2
+name: argocd-apps
+description: App of Apps pattern for managing NestJS microservices and infrastructure via ArgoCD
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

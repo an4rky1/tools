@@ -1,0 +1,30 @@
+# ============================================================================
+# HELM VALUES: ArgoCD Apps Production Overrides
+# ОПИСАНИЕ: Строгие настройки для production среды
+# ============================================================================
+
+global:
+  # В production используем конкретный тег или хеш коммита для воспроизводимости
+  targetRevision: "v1.0.0" # Или конкретный commit hash
+
+project:
+  # Строгое ограничение неймспейсов в production
+  destinations:
+    - namespace: "argocd"
+      server: "https://kubernetes.default.svc"
+    - namespace: "kube-system"
+      server: "https://kubernetes.default.svc"
+    - namespace: "monitoring"
+      server: "https://kubernetes.default.svc"
+    - namespace: "nestjs-production"
+      server: "https://kubernetes.default.svc"
+
+applications:
+  # Полный список приложений для production (наследуется и дополняется из values.yaml)
+  # Здесь можно переопределить targetRevision для конкретных критичных приложений
+  - name: "app-api-gateway"
+    namespace: "nestjs-production"
+    project: "nestjs-microservices"
+    chart: "base-service"
+    valuesFile: "values-production.yaml"
+    targetRevision: "v1.0.0" # Фиксированная версия для production

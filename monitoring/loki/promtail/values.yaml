@@ -1,0 +1,36 @@
+# ============================================================================
+# HELM VALUES: Promtail
+# ОПИСАНИЕ: Агент сбора логов, отправляющий данные в Loki
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Сбор логов со всех подов, добавление стандартных меток (namespace, pod)
+# ============================================================================
+
+config:
+  # Конечная точка Loki (внутри кластера)
+  clients:
+    - url: http://loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push
+
+  snippets:
+    pipelineStages:
+      # Парсинг JSON логов от NestJS (если приложение логирует в JSON)
+      - json:
+          expressions:
+            level: level
+            msg: msg
+            trace_id: trace_id
+      - labels:
+          level:
+          trace_id:
+
+# Ресурсы для DaemonSet Promtail (важно ограничить, так как он работает на каждом узле)
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 200m
+    memory: 256Mi
+
+# Мониторинг самого Promtail
+serviceMonitor:
+  enabled: true

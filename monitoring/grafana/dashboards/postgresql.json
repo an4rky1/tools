@@ -1,0 +1,46 @@
+{
+  "title": "PostgreSQL Database Metrics",
+  "description": "Метрики производительности и здоровья кластера PostgreSQL (RDS)",
+  "uid": "postgresql",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "title": "Active Connections",
+      "description": "Количество активных подключений к базе данных",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "pg_stat_activity_count{datname=~\".*\"}",
+          "legendFormat": "{{datname}}"
+        }
+      ]
+    },
+    {
+      "title": "Transactions per Second",
+      "description": "Скорость выполнения транзакций (commit + rollback)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(pg_stat_database_xact_commit{datname=~\".*\"}[5m]) + rate(pg_stat_database_xact_rollback{datname=~\".*\"}[5m])",
+          "legendFormat": "{{datname}} TPS"
+        }
+      ]
+    },
+    {
+      "title": "Dead Tuples",
+      "description": "Количество 'мертвых' кортежей, требующих очистки (VACUUM)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "pg_stat_user_tables_n_dead_tup",
+          "legendFormat": "{{relname}}"
+        }
+      ]
+    }
+  ]
+}

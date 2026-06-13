@@ -1,0 +1,83 @@
+# ============================================================================
+# HELM VALUES: kube-prometheus-stack
+# ОПИСАНИЕ: Конфигурация стека мониторинга (Prometheus, Alertmanager, Node Exporter)
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Высокая доступность, сохранение данных, интеграция с AWS
+# ============================================================================
+
+# --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ ---
+global:
+  rbac:
+    create: true
+  # Использование существующего неймспейса monitoring
+  namespaceOverride: "monitoring"
+
+# --- PROMETHEUS ---
+prometheus:
+  prometheusSpec:
+    # Включение ServiceMonitor для автоматического обнаружения целей
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+
+    # Ресурсы для Prometheus (критично для production)
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+
+    # Хранение метрик (EBS volume в AWS EKS)
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "gp3"
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+
+    # Подключение кастомных правил алертинга из ConfigMap
+    ruleSelectorNilUsesHelmValues: false
+    ruleNamespaceSelector: {}
+    additionalPrometheusRulesMap:
+      nestjs-apps: {} # Будет переопределено через отдельный ConfigMap в production
+      kubernetes: {}
+      databases: {}
+      infrastructure: {}
+
+# --- ALERTMANAGER ---
+alertmanager:
+  alertmanagerSpec:
+    replicas: 2 # HA для production
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "gp3"
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+# --- NODE EXPORTER ---
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi

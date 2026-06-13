@@ -1,0 +1,39 @@
+# ============================================================================
+# WORKFLOW: Dependabot Auto-Merge & Validation
+# ОПИСАНИЕ: Автоматическое одобрение и мерж PR от Dependabot, если тесты прошли
+# ТРИГГЕРЫ: Создание или обновление PR от dependabot[bot]
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  dependabot:
+    name: Dependabot Validation
+    runs-on: ubuntu-latest
+    # Проверяем, что автор PR - dependabot[bot]
+    if: github.actor == 'dependabot[bot]'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Approve Dependabot PR
+        run: |
+          gh pr review --approve "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Auto-merge Dependabot PR
+        run: |
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

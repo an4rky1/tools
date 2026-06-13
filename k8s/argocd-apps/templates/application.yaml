@@ -1,0 +1,50 @@
+# ============================================================================
+# РЕСУРС: argoproj.io/v1alpha1 Application
+# ОПИСАНИЕ: Шаблон для генерации всех приложений из списка values.applications
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Автоматическая синхронизация (auto-sync), самоисцеление (self-heal) и очистка (prune)
+# ============================================================================
+{{- range .Values.applications }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ include "argocd-apps.appName" (dict "name" .name "Values" $.Values) }}
+  namespace: argocd
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: {{ include "argocd-apps.projectName" $ }}
+  # Аннотация для автоматического удаления приложения при удалении из values.yaml
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=true
+spec:
+  # Ссылка на проект, ограничивающий права этого приложения
+  project: {{ include "argocd-apps.projectName" $ }}
+  
+  # Источник конфигурации (Git репозиторий + Helm чарт)
+  source:
+    repoURL: {{ $.Values.global.repoURL }}
+    targetRevision: {{ default $.Values.global.targetRevision .targetRevision }}
+    path: {{ $.Values.global.chartRootPath }}/{{ .chart }}
+    helm:
+      valueFiles:
+        - {{ .valuesFile }}
+      {{- if .extraValues }}
+      values: |
+        {{- toYaml .extraValues | nindent 8 }}
+      {{- end }}
+  
+  # Цель развертывания (кластер и неймспейс)
+  destination:
+    server: {{ (index .project.destinations 0).server | default "https://kubernetes.default.svc" }}
+    namespace: {{ .namespace }}
+  
+  # Политики синхронизации (Production Best Practices)
+  syncPolicy:
+    automated:
+      prune: true      # Удалять ресурсы, которых нет в Git
+      selfHeal: true   # Автоматически исправлять дрейф конфигурации (drift)
+    syncOptions:
+      - CreateNamespace=true # Автоматически создавать неймспейс, если его нет
+      - ServerSideApply=true # Использовать Server-Side Apply для больших манифестов (CRD)
+{{- end }}

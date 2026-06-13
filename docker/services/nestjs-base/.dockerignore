@@ -1,0 +1,46 @@
+# ============================================================================
+# ФАЙЛ: .dockerignore
+# ОПИСАНИЕ: Исключение файлов из контекста сборки Docker для ускорения и безопасности
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: В образ не должны попадать секреты, исходный код (в prod stage) и мусор
+# ============================================================================
+
+# Зависимости и артефакты сборки
+node_modules
+dist
+build
+coverage
+.nyc_output
+
+# Файлы окружения и секреты (НИКОГДА не включать в образ)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Системные и IDE файлы
+.git
+.gitignore
+.idea
+.vscode
+*.swp
+*.swo
+.DS_Store
+
+# Документация и тесты (не нужны в production образе)
+README.md
+CHANGELOG.md
+LICENSE
+docs
+test
+tests
+*.spec.ts
+*.test.ts
+
+# Docker и CI файлы
+Dockerfile
+docker-compose*.yml
+.github
+.gitlab-ci.yml
+.travis.yml

@@ -1,0 +1,54 @@
+# ============================================================================
+# HELM VALUES: ArgoCD
+# ОПИСАНИЕ: Конфигурация GitOps контроллера для автоматического развертывания
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: High Availability, строгий RBAC, отключен анонимный доступ
+# ============================================================================
+
+global:
+  domain: "argocd.example.com" # Заменить на реальный домен
+
+# --- СЕРВЕР (API и UI) ---
+server:
+  replicas: 2 # HA для production
+  extraArgs:
+    - --insecure # Терминация TLS происходит на уровне ALB/Ingress
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+# --- КОНТРОЛЛЕР ПРИЛОЖЕНИЙ ---
+controller:
+  replicas: 1 # Только одна активная реплика (leader election)
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+# --- РЕПОЗИТОРИЙ СЕРВЕР ---
+repoServer:
+  replicas: 2
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+# --- БЕЗОПАСНОСТЬ И RBAC ---
+configs:
+  params:
+    server.insecure: true
+    server.disable.auth: false # Запрет анонимного доступа
+  rbac:
+    policy.csv: |
+      # Разрешить чтение всем аутентифицированным пользователям
+      p, role:readonly, applications, get, */*, allow
+      # Администраторы имеют полный доступ
+      g, org-admin, role:admin
+    scopes: "[groups]"
+
+# --- ХРАНЕНИЕ (Redis) ---
+redis:
+  enabled: true
+  metrics:
+    enabled: true

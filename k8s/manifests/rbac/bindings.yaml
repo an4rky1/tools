@@ -1,0 +1,47 @@
+# ============================================================================
+# Манифест: RoleBindings
+# ОПИСАНИЕ: Привязка ролей к Service Accounts микросервисов
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Явное связывание, избегаем ClusterRoleBindings для изоляции
+# ============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-gateway-binding
+  namespace: nestjs-production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: app-reader
+subjects:
+  - kind: ServiceAccount
+    name: api-gateway-sa
+    namespace: nestjs-production
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: user-service-binding
+  namespace: nestjs-production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: app-reader
+subjects:
+  - kind: ServiceAccount
+    name: user-service-sa
+    namespace: nestjs-production
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: order-service-binding
+  namespace: nestjs-production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: app-reader
+subjects:
+  - kind: ServiceAccount
+    name: order-service-sa
+    namespace: nestjs-production

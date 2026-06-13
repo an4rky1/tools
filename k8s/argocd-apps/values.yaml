@@ -1,0 +1,103 @@
+# ============================================================================
+# HELM VALUES: ArgoCD Apps Default Configuration
+# ОПИСАНИЕ: Базовый список приложений и глобальные настройки репозитория
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+# --- ГЛОБАЛЬНЫЕ НАСТРОЙКИ РЕПОЗИТОРИЯ ---
+global:
+  # URL Git-репозитория с манифестами (заменяется в values-local/production)
+  repoURL: "https://github.com/nestjs-microservices/infra.git"
+  # Ветка или тег для синхронизации
+  targetRevision: "HEAD"
+  # Путь к корню чартов внутри репозитория
+  chartRootPath: "k8s/charts"
+
+# --- НАСТРОЙКИ ПРОЕКТА ARGOCD ---
+project:
+  name: "nestjs-microservices"
+  description: "Project for NestJS microservices and related infrastructure"
+  # Разрешенные источники (репозитории)
+  sourceRepos:
+    - "https://github.com/nestjs-microservices/infra.git"
+  # Разрешенные назначения (кластеры и неймспейсы)
+  destinations:
+    - namespace: "argocd"
+      server: "https://kubernetes.default.svc"
+    - namespace: "kube-system"
+      server: "https://kubernetes.default.svc"
+    - namespace: "monitoring"
+      server: "https://kubernetes.default.svc"
+    - namespace: "nestjs-*"
+      server: "https://kubernetes.default.svc"
+  # Разрешенные типы ресурсов (защита от создания опасных ресурсов, например, Node)
+  clusterResourceWhitelist: []
+  namespaceResourceBlacklist:
+    - group: ""
+      kind: "ResourceQuota"
+    - group: ""
+      kind: "LimitRange"
+
+# --- СПИСОК ПРИЛОЖЕНИЙ ---
+applications:
+  # 1. Инфраструктурные сервисы (устанавливаются первыми)
+  - name: "infra-argocd"
+    namespace: "argocd"
+    project: "nestjs-microservices"
+    chart: "infra-services/argocd"
+    valuesFile: "values.yaml"
+
+  - name: "infra-cert-manager"
+    namespace: "cert-manager"
+    project: "nestjs-microservices"
+    chart: "infra-services/cert-manager"
+    valuesFile: "values.yaml"
+
+  - name: "infra-ingress-nginx"
+    namespace: "ingress-nginx"
+    project: "nestjs-microservices"
+    chart: "infra-services/ingress-nginx"
+    valuesFile: "values.yaml"
+
+  - name: "infra-external-dns"
+    namespace: "external-dns"
+    project: "nestjs-microservices"
+    chart: "infra-services/external-dns"
+    valuesFile: "values.yaml"
+
+  - name: "infra-metrics-server"
+    namespace: "kube-system"
+    project: "nestjs-microservices"
+    chart: "infra-services/metrics-server"
+    valuesFile: "values.yaml"
+
+  - name: "infra-cluster-autoscaler"
+    namespace: "kube-system"
+    project: "nestjs-microservices"
+    chart: "infra-services/cluster-autoscaler"
+    valuesFile: "values.yaml"
+
+  - name: "infra-external-secrets"
+    namespace: "external-secrets"
+    project: "nestjs-microservices"
+    chart: "infra-services/external-secrets"
+    valuesFile: "values.yaml"
+
+  # 2. Бизнес-приложения (примеры микросервисов)
+  - name: "app-api-gateway"
+    namespace: "nestjs-production"
+    project: "nestjs-microservices"
+    chart: "base-service"
+    valuesFile: "values-production.yaml"
+    # Переопределение конкретных значений для этого сервиса
+    extraValues:
+      image.repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/api-gateway"
+      ingress.hosts[0].host: "api.example.com"
+
+  - name: "app-user-service"
+    namespace: "nestjs-production"
+    project: "nestjs-microservices"
+    chart: "base-service"
+    valuesFile: "values-production.yaml"
+    extraValues:
+      image.repository: "123456789012.dkr.ecr.us-east-1.amazonaws.com/user-service"

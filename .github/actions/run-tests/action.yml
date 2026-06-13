@@ -1,0 +1,41 @@
+# ============================================================================
+# COMPOSITE ACTION: Run Tests
+# ОПИСАНИЕ: Запуск unit и e2e тестов NestJS приложения
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Fail fast при ошибках тестирования
+# ============================================================================
+name: "Run Tests"
+description: "Runs unit and integration tests for NestJS application"
+
+inputs:
+  working-directory:
+    description: "Директория с NestJS проектом"
+    required: false
+    default: "."
+
+runs:
+  using: "composite"
+  steps:
+    # 1. Установка зависимостей
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm ci --prefer-offline --no-audit
+
+    # 2. Линтинг кода (ESLint + Prettier)
+    - name: Run Linter
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm run lint
+
+    # 3. Unit тесты с генерацией покрытия
+    - name: Run Unit Tests
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm run test:cov
+
+    # 4. E2E тесты (требуют запущенной тестовой БД, обычно в CI это mock или testcontainers)
+    - name: Run E2E Tests
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm run test:e2e
