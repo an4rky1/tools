@@ -1,0 +1,67 @@
+# ============================================================================
+# ФАЙЛ: mkdocs.yml
+# ОПИСАНИЕ: Конфигурация mkdocs-material для Backstage TechDocs
+# ВЕРСИЯ: 2.0.0
+# ============================================================================
+
+site_name: NestJS Microservices Platform
+site_description: Production-ready DevOps template for NestJS microservices on AWS EKS
+site_url: https://nestjs-microservices.github.io/infra
+repo_url: https://github.com/nestjs-microservices/infra
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: ru
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - content.code.annotate
+    - content.code.copy
+
+plugins:
+  - techdocs-s3
+  - search
+  - tags
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - toc:
+      permalink: true
+
+nav:
+  - Overview: index.md
+  - Architecture: architecture.md
+  - Onboarding: onboarding.md
+  - Migration (Local → AWS): migration-local-to-aws.md
+  - Disaster Recovery: disaster-recovery.md
+  - Security: security-checklist.md
+  - Cost Optimization: cost-optimization.md
+  - Troubleshooting: troubleshooting.md
+  - Runbook: runbook.md
+  - ADR:
+      - docs/adr/index.md
+      - 001 - EKS over ECS: adr/001-choose-eks-over-ecs.md
+      - 002 - ArgoCD for GitOps: adr/002-choose-argocd-for-gitops.md
+      - 003 - Istio Service Mesh: adr/003-choose-istio-for-service-mesh.md
+      - 004 - Terraform + Crossplane: adr/004-choose-terraform-over-crossplane.md
+
+extra:
+  techdocs:
+    publisher: s3
+    region: us-east-1
+    bucket: nestjs-microservices-techdocs
+    root: /docs

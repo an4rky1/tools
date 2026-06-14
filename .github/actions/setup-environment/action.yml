@@ -15,7 +15,7 @@ inputs:
   terraform-version:
     description: "Версия Terraform"
     required: false
-    default: "1.5.7"
+    default: "1.9.0"
   aws-region:
     description: "AWS Region"
     required: false

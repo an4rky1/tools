@@ -1,0 +1,32 @@
+# ============================================================================
+# ФАЙЛ: sbom.yaml
+# ОПИСАНИЕ: Конфигурация генерации SBOM (Software Bill of Materials)
+# ВЕРСИЯ: 1.0.0
+# СТАНДАРТ: CycloneDX v1.5
+# ============================================================================
+
+version: 1
+components:
+  - name: nestjs-microservices-infra
+    type: platform
+    bomFormat: CycloneDX
+    specVersion: "1.5"
+    everyPullRequest: true
+    onRelease: true
+    include:
+      terraform: true
+      kubernetes: true
+      docker: true
+      npm: true
+    formats:
+      - json
+      - xml
+    outputPath: .reports/sbom/
+    publish:
+      - dependencyTrack:
+          enabled: true
+          url: https://dt.nestjs-microservices.io
+          apiKeyEnvVar: DT_API_KEY
+      - github:
+          enabled: true
+          uploadToSecurityTab: true

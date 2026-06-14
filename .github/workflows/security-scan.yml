@@ -24,6 +24,48 @@ env:
   AWS_ACCOUNT_ID: "123456789012"
 
 jobs:
+  # --- ГЕНЕРАЦИЯ SBOM (еженедельно, CycloneDX + SPDX) ---
+  sbom:
+    name: SBOM Generation
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "cyclonedx"
+          output: "sbom-cyclonedx.json"
+
+      - name: Generate SBOM (SPDX)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "spdx-json"
+          output: "sbom-spdx.json"
+
+      - name: Upload SBOMs to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: sbom-cyclonedx.json
+          category: sbom
+
+      - name: Attest SBOM with Cosign
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          cosign attest-blob sbom-cyclonedx.json \
+            --signature sbom-cyclonedx.json.sig \
+            --type cyclonedx \
+            --yes
+
   # --- СКАНИРОВАНИЕ INFRASTRUCTURE AS CODE (Terraform + K8s) ---
   iac-scan:
     name: IaC Security Scan (Checkov)

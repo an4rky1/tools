@@ -34,32 +34,46 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=1024"]
 
-  # 2. Terraform
+  # 4. TOML (mise.toml, renovate config)
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo
+
+  # 5. Terraform
   - repo: https://github.com/antonbabenko/pre-commit-terraform
-    rev: v1.83.5
+    rev: v1.92.0
     hooks:
       - id: terraform_fmt
       - id: terraform_validate
       - id: terraform_docs
-        args: ["--args=--lockfile=false"]
+        args:
+          - "--args=--lockfile=false"
+          - "--args=--config=.terraform-docs.yml"
 
-  # 3. Безопасность (Checkov)
+  # 6. Безопасность (Checkov)
   - repo: https://github.com/bridgecrewio/checkov.git
-    rev: 3.1.50
+    rev: 3.2.0
     hooks:
       - id: checkov
         args: ["--compact", "--framework", "terraform,kubernetes,dockerfile"]
 
-  # 4. Bash скрипты
+  # 7. Renovate config validator
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 38.0.0
+    hooks:
+      - id: renovate-config-validator
+
+  # 8. Bash скрипты
   - repo: https://github.com/openstack/bashate
     rev: 2.1.1
     hooks:
       - id: bashate
-        args: ["--ignore=E006"] # Игнорируем длину строки > 79 символов
+        args: ["--ignore=E006"]
 
-  # 5. Секреты (Trivy)
+  # 9. Секреты (Trivy)
   - repo: https://github.com/aquasecurity/trivy
-    rev: v0.47.0
+    rev: v0.53.0
     hooks:
       - id: trivyfs
         args: ["--severity", "CRITICAL,HIGH", "--exit-code", "1"]

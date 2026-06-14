@@ -235,6 +235,11 @@ touch .markdownlint.json
 touch .prettierrc.json
 touch .trivyignore
 touch renovate.json
+touch mise.toml
+touch mkdocs.yml
+touch .github/techdocs.yaml
+touch .github/sbom.yaml
+touch docs/index.md
 
 touch scripts/{setup-local.sh,setup-aws.sh,validate-all.sh,generate-docs.sh,pre-commit.sh}
 touch .gitignore

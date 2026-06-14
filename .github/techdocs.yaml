@@ -1,0 +1,29 @@
+# ============================================================================
+# ФАЙЛ: techdocs.yaml
+# ОПИСАНИЕ: Backstage TechDocs konfig — сборка и публикация документации
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: techdocs-docs
+  description: TechDocs location for platform documentation
+spec:
+  type: url
+  targets:
+    - https://github.com/nestjs-microservices/infra/blob/main/docs/
+---
+apiVersion: backstage.io/v1beta2
+kind: TechDocs
+metadata:
+  name: nestjs-platform-docs
+  title: Platform Documentation
+  description: Backstage TechDocs for NestJS Microservices Platform
+  annotations:
+    backstage.io/techdocs-ref: dir:./docs
+spec:
+  type: docs
+  lifecycle: production
+  owner: group:platform-engineering
+  system: platform

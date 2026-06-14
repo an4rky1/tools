@@ -1,0 +1,74 @@
+# ============================================================================
+# ФАЙЛ: mise.toml
+# ОПИСАНИЕ: Единое управление версиями инструментов для всей команды
+# ВЕРСИЯ: 2.0.0
+# УСТАНОВКА: curl -fsSL https://mise.run | sh
+# ИСПОЛЬЗОВАНИЕ: mise install  # установить все тулы
+# ============================================================================
+
+[tools]
+# --- IaC ---
+terraform = "1.9"
+tflint = "0.52"
+terragrunt = "0.66"
+terraform-docs = "0.18"
+
+# --- Kubernetes ---
+helm = "3.16"
+kubectl = "1.30"
+istioctl = "1.22"
+kind = "0.23"
+minikube = "1.34"
+helmfile = "1.0"
+helm-docs = "1.14"
+
+# --- Cloud ---
+awscli = "2.17"
+
+# --- Security ---
+trivy = "0.53"
+checkov = "3.2"
+opa = "0.68"
+conftest = "0.56"
+sops = "3.9"
+cosign = "2.4"
+
+# --- Languages ---
+node = "22"
+go = "1.22"
+python = "3.12"
+
+# --- Linters ---
+yamllint = "1.35"
+markdownlint = "0.42"
+prettier = "3.3"
+editorconfig-checker = "3.0"
+
+# --- Docs ---
+mkdocs = "1.6"
+terraform-docs = "0.18"
+
+# --- Utils ---
+jq = "1.7"
+yq = "4.44"
+gh = "2.55"
+act = "0.2"  # локальный запуск GitHub Actions
+
+[settings]
+experimental = true
+jobs = 4
+verbose = false
+
+[env]
+# ---- Terraform ----
+TF_IN_AUTOMATION = "true"
+TF_CLI_ARGS_plan = "-input=false"
+
+# ---- Node ----
+NODE_ENV = "development"
+NPM_CONFIG_FUND = "false"
+NPM_CONFIG_AUDIT = "false"
+
+# ---- Go ----
+GOPROXY = "https://proxy.golang.org,direct"
+GOFLAGS = "-mod=mod"
