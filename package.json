@@ -1,0 +1,10 @@
+{
+  "name": "nestjs-microservices",
+  "version": "0.0.0",
+  "private": true,
+  "description": "DevOps template stub for local testing",
+  "scripts": {
+    "build": "mkdir -p dist node_modules && cat src/main.ts > dist/main.js",
+    "start": "node dist/main.js"
+  }
+}

@@ -38,6 +38,19 @@ tests
 *.spec.ts
 *.test.ts
 
+# Инфраструктурные директории (не нужны в образе приложения)
+infra
+k8s
+monitoring
+security
+catalog
+platform
+secrets
+scripts
+docker
+init.sh
+Makefile
+
 # Docker и CI файлы
 Dockerfile
 docker-compose*.yml

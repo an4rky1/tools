@@ -183,6 +183,13 @@ touch docker/minikube/{start.sh,stop.sh,README.md}
 touch docker/scripts/{build-all.sh,push-to-ecr.sh,scan-images.sh,cleanup.sh}
 touch docker/{Makefile,README.md}
 
+# --- Stub-файлы для локальной сборки ---
+mkdir -p src
+touch src/main.ts
+touch package.json
+touch package-lock.json
+touch tsconfig.json
+
 # --- ФАЗА 7: ROOT & DOCS ---
 touch docs/{architecture.md,runbook.md,onboarding.md,migration-local-to-aws.md,disaster-recovery.md,cost-optimization.md,security-checklist.md,troubleshooting.md}
 # --- ФАЗА 8: CATALOG ---
