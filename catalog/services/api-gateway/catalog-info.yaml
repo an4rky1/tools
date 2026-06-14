@@ -1,0 +1,37 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# СЕРВИС: API Gateway
+# ОПИСАНИЕ: Входной шлюз для всех клиентских запросов
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: api-gateway
+  title: API Gateway
+  description: NestJS API Gateway — единая точка входа, маршрутизация и аутентификация
+  tags:
+    - nestjs
+    - gateway
+    - graphql
+    - rest
+    - typescript
+  annotations:
+    github.com/project-slug: nestjs-microservices/api-gateway
+    backstage.io/techdocs-ref: dir:./docs
+    grafana/overview-dashboard: api-gateway-overview
+    sonarqube.org/project-key: nestjs-microservices_api-gateway
+spec:
+  type: service
+  lifecycle: production
+  owner: group:backend-team
+  system: business
+  dependsOn:
+    - component:default/terraform-infra
+    - component:default/helm-charts
+    - component:default/argo-cd
+    - resource:default/rds-postgresql
+    - resource:default/elasticache-redis
+  providesApis:
+    - api-gateway-rest
+    - api-gateway-graphql

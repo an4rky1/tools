@@ -1,0 +1,53 @@
+# ============================================================================
+# ФАЙЛ: xredis.yaml
+# ОПИСАНИЕ: Composition Definition — управляемый Redis (ElastiCache)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: CompositeResourceDefinition
+metadata:
+  name: xredisclusters.platform.nestjs.io
+spec:
+  group: platform.nestjs.io
+  names:
+    kind: XRedisCluster
+    plural: xredisclusters
+  claimNames:
+    kind: RedisCluster
+    plural: redisclusters
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                parameters:
+                  type: object
+                  properties:
+                    nodeType:
+                      type: string
+                      enum: ["cache.t3.micro", "cache.r6g.large", "cache.r6g.xlarge"]
+                      default: "cache.r6g.large"
+                    numCacheClusters:
+                      type: integer
+                      default: 2
+                    engineVersion:
+                      type: string
+                      default: "7.1"
+                    automaticFailover:
+                      type: boolean
+                      default: true
+                    subnetIds:
+                      type: array
+                      items:
+                        type: string
+                  required:
+                    - subnetIds
+              required:
+                - parameters

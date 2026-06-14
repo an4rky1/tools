@@ -1,0 +1,69 @@
+# ============================================================================
+# ISTIO: Gateway + VirtualService
+# ОПИСАНИЕ: Внешний шлюз через Istio Ingress Gateway (NLB)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: nestjs-gateway
+  namespace: istio-system
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: nestjs-tls-cert
+      hosts:
+        - "api.example.com"
+    - port:
+        number: 80
+        name: http
+        protocol: HTTP
+      hosts:
+        - "api.example.com"
+      tls:
+        httpsRedirect: true
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: api-gateway
+  namespace: nestjs-production
+spec:
+  hosts:
+    - "api.example.com"
+  gateways:
+    - istio-system/nestjs-gateway
+  http:
+    - name: api-gateway-routes
+      match:
+        - uri:
+            prefix: /api/
+      rewrite:
+        uri: "/"
+      route:
+        - destination:
+            host: api-gateway.nestjs-production.svc.cluster.local
+            port:
+              number: 3000
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+      corsPolicy:
+        allowOrigins:
+          - exact: "https://app.example.com"
+        allowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - PATCH
+        allowHeaders:
+          - authorization
+          - content-type

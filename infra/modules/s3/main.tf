@@ -58,7 +58,87 @@ resource "aws_s3_bucket_public_access_block" "main" {
 }
 
 # ----------------------------------------------------------------------------
-# 5. S3 LIFECYCLE CONFIGURATION (Опционально, для оптимизации затрат)
+# 5. S3 CROSS-REGION REPLICATION (для DR)
+# ----------------------------------------------------------------------------
+resource "aws_iam_role" "replication" {
+  count = var.replication_enabled ? 1 : 0
+
+  name = "${var.project_name}-${var.bucket_suffix}-replication-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "s3.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "replication" {
+  count = var.replication_enabled ? 1 : 0
+  name  = "${var.project_name}-${var.bucket_suffix}-replication-policy"
+  role  = aws_iam_role.replication[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetReplicationConfiguration",
+          "s3:ListBucket"
+        ]
+        Resource = aws_s3_bucket.main.arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetObjectVersionForReplication",
+          "s3:GetObjectVersionAcl",
+          "s3:GetObjectVersionTagging"
+        ]
+        Resource = "${aws_s3_bucket.main.arn}/*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:ReplicateObject",
+          "s3:ReplicateDelete",
+          "s3:ReplicateTags"
+        ]
+        Resource = "${var.replication_destination_bucket_arn}/*"
+      }
+    ]
+  })
+}
+
+resource "aws_s3_bucket_replication_configuration" "main" {
+  count = var.replication_enabled ? 1 : 0
+
+  bucket = aws_s3_bucket.main.id
+  role   = aws_iam_role.replication[0].arn
+
+  rule {
+    id     = "cross-region-replication"
+    status = "Enabled"
+
+    destination {
+      bucket        = var.replication_destination_bucket_arn
+      region        = var.replication_destination_region
+      storage_class = "STANDARD"
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.main]
+}
+
+# ----------------------------------------------------------------------------
+# 6. S3 LIFECYCLE CONFIGURATION (Опционально, для оптимизации затрат)
 # ----------------------------------------------------------------------------
 resource "aws_s3_bucket_lifecycle_configuration" "main" {
   bucket = aws_s3_bucket.main.id

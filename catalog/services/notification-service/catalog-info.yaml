@@ -1,0 +1,33 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# СЕРВИС: Notification Service
+# ОПИСАНИЕ: Отправка уведомлений (email, SMS, push)
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: notification-service
+  title: Notification Service
+  description: NestJS микросервис отправки уведомлений (email, SMS, push-уведомления)
+  tags:
+    - nestjs
+    - microservice
+    - notifications
+    - kafka
+    - typescript
+  annotations:
+    github.com/project-slug: nestjs-microservices/notification-service
+    backstage.io/techdocs-ref: dir:./docs
+    grafana/overview-dashboard: notification-service-overview
+spec:
+  type: service
+  lifecycle: production
+  owner: group:backend-team
+  system: business
+  dependsOn:
+    - component:default/terraform-infra
+    - component:default/helm-charts
+    - resource:default/msk-kafka
+  consumesApis:
+    - api-gateway-rest

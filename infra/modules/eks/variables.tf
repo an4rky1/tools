@@ -24,7 +24,7 @@ variable "cluster_name" {
 variable "cluster_version" {
   description = "Версия Kubernetes для EKS кластера"
   type        = string
-  default     = "1.28"
+  default     = "1.30"
 }
 
 # ----------------------------------------------------------------------------
@@ -84,6 +84,18 @@ variable "node_group_max_size" {
 # ----------------------------------------------------------------------------
 # ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ
 # ----------------------------------------------------------------------------
+
+variable "cluster_endpoint_public_access" {
+  description = "Разрешить публичный доступ к API-серверу EKS. Для production рекомендуется false + VPN/Direct Connect"
+  type        = bool
+  default     = true
+}
+
+variable "karpenter_node_role_arn" {
+  description = "ARN IAM роли для узлов Karpenter (добавляется в aws-auth)"
+  type        = string
+  default     = ""
+}
 
 variable "enable_fargate_profile" {
   description = "Создавать ли Fargate профиль для системных pod-ов (CoreDNS и т.д.)"

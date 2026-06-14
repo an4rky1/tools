@@ -1,0 +1,35 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# СЕРВИС: User Service
+# ОПИСАНИЕ: Управление пользователями, профилями и аутентификацией
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: user-service
+  title: User Service
+  description: NestJS микросервис управления пользователями, ролями и аутентификацией
+  tags:
+    - nestjs
+    - microservice
+    - authentication
+    - authorization
+    - typescript
+  annotations:
+    github.com/project-slug: nestjs-microservices/user-service
+    backstage.io/techdocs-ref: dir:./docs
+    grafana/overview-dashboard: user-service-overview
+    sonarqube.org/project-key: nestjs-microservices_user-service
+spec:
+  type: service
+  lifecycle: production
+  owner: group:backend-team
+  system: business
+  dependsOn:
+    - component:default/terraform-infra
+    - component:default/helm-charts
+    - resource:default/rds-postgresql
+    - resource:default/elasticache-redis
+  consumesApis:
+    - api-gateway-rest

@@ -1,0 +1,28 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# КОМПОНЕНТ: ArgoCD
+# ОПИСАНИЕ: GitOps-доставка через ArgoCD
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: argo-cd
+  title: ArgoCD GitOps
+  description: ArgoCD для GitOps-доставки приложений в Kubernetes
+  tags:
+    - argocd
+    - gitops
+    - kubernetes
+    - cd
+  annotations:
+    github.com/project-slug: nestjs-microservices/argocd-config
+    backstage.io/techdocs-ref: dir:./k8s/argocd-apps
+spec:
+  type: infrastructure
+  lifecycle: production
+  owner: group:platform-engineering
+  system: platform
+  dependsOn:
+    - component:default/terraform-infra
+    - component:default/helm-charts

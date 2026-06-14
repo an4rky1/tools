@@ -1,0 +1,53 @@
+# ============================================================================
+# ФАЙЛ: conftest_helm.yaml
+# ОПИСАНИЕ: Conftest — политики для валидации Helm-шаблонов
+# ВЕРСИЯ: 1.0.0
+# ЗАПУСК: helm template ... | conftest test --policy tests/kubernetes/
+# ============================================================================
+
+# Проверка: все контейнеры должны иметь resource limits
+deny[msg] {
+  input.kind == "Pod"
+  container := input.spec.containers[_]
+  not container.resources.limits
+  msg := sprintf("Container '%v' in %v '%v' must have resource limits", [container.name, input.kind, input.metadata.name])
+}
+
+# Проверка: image tag не должен быть latest
+deny[msg] {
+  container := input.spec.containers[_]
+  endswith(container.image, ":latest")
+  msg := sprintf("Container '%v' uses 'latest' tag — forbidden", [container.name])
+}
+
+# Проверка: должен быть readinessProbe
+deny[msg] {
+  input.kind == "Pod"
+  container := input.spec.containers[_]
+  not container.readinessProbe
+  msg := sprintf("Container '%v' in %v '%v' missing readinessProbe", [container.name, input.kind, input.metadata.name])
+}
+
+# Проверка: должен быть livenessProbe
+deny[msg] {
+  input.kind == "Pod"
+  container := input.spec.containers[_]
+  not container.livenessProbe
+  msg := sprintf("Container '%v' in %v '%v' missing livenessProbe", [container.name, input.kind, input.metadata.name])
+}
+
+# Проверка: securityContext не должен быть privileged
+deny[msg] {
+  input.kind == "Pod"
+  container := input.spec.containers[_]
+  container.securityContext.privileged == true
+  msg := sprintf("Container '%v' is privileged — forbidden", [container.name])
+}
+
+# Проверка: runAsNonRoot должен быть true
+deny[msg] {
+  input.kind == "Pod"
+  container := input.spec.containers[_]
+  container.securityContext.runAsNonRoot == false
+  msg := sprintf("Container '%v' has runAsNonRoot=false — forbidden", [container.name])
+}

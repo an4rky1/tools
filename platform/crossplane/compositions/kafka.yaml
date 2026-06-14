@@ -1,0 +1,74 @@
+# ============================================================================
+# ФАЙЛ: kafka.yaml
+# ОПИСАНИЕ: Composition — MSK Kafka Cluster
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xkafkaclusters.platform.nestjs.io
+  labels:
+    provider: aws
+    type: streaming
+    engine: kafka
+spec:
+  compositeTypeRef:
+    apiVersion: platform.nestjs.io/v1alpha1
+    kind: XKafkaCluster
+  resources:
+    - name: security-group
+      base:
+        apiVersion: ec2.aws.upbound.io/v1beta1
+        kind: SecurityGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            ingress:
+              - fromPort: 9098
+                toPort: 9098
+                protocol: tcp
+                cidrBlocks:
+                  - "10.0.0.0/8"
+    - name: subnet-group
+      base:
+        apiVersion: msk.aws.upbound.io/v1beta1
+        kind: Cluster
+        spec:
+          forProvider:
+            region: us-east-1
+            kafkaVersion: "3.7.0"
+            numberOfBrokerNodes: 3
+            brokerNodeGroupInfo:
+              - instanceType: "kafka.m5.large"
+                clientSubnets: []
+                securityGroups: []
+                storageInfo:
+                  - ebsStorageInfo:
+                      - volumeSize: 1000
+            encryptionInfo:
+              - encryptionInTransit:
+                  - clientBroker: "TLS"
+                    inCluster: true
+            enhancedMonitoring: "PER_BROKER"
+            loggingInfo:
+              - brokerLogs:
+                  - cloudwatchLogs:
+                      - enabled: true
+                        logGroup: "/aws/msk/nestjs-cluster"
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.kafkaVersion
+          toFieldPath: spec.forProvider.kafkaVersion
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.brokerNodeCount
+          toFieldPath: spec.forProvider.numberOfBrokerNodes
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.brokerNodeType
+          toFieldPath: spec.forProvider.brokerNodeGroupInfo[0].instanceType
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.storageGBPerBroker
+          toFieldPath: spec.forProvider.brokerNodeGroupInfo[0].storageInfo[0].ebsStorageInfo[0].volumeSize
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.subnetIds
+          toFieldPath: spec.forProvider.brokerNodeGroupInfo[0].clientSubnets

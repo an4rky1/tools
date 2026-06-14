@@ -1,0 +1,74 @@
+# ============================================================================
+# ФАЙЛ: redis.yaml
+# ОПИСАНИЕ: Composition — ElastiCache Redis
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xredisclusters.platform.nestjs.io
+  labels:
+    provider: aws
+    type: cache
+    engine: redis
+spec:
+  compositeTypeRef:
+    apiVersion: platform.nestjs.io/v1alpha1
+    kind: XRedisCluster
+  resources:
+    - name: security-group
+      base:
+        apiVersion: ec2.aws.upbound.io/v1beta1
+        kind: SecurityGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            ingress:
+              - fromPort: 6379
+                toPort: 6379
+                protocol: tcp
+                cidrBlocks:
+                  - "10.0.0.0/8"
+    - name: subnet-group
+      base:
+        apiVersion: elasticache.aws.upbound.io/v1beta1
+        kind: SubnetGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            subnetIds: []
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.subnetIds
+          toFieldPath: spec.forProvider.subnetIds
+    - name: replication-group
+      base:
+        apiVersion: elasticache.aws.upbound.io/v1beta1
+        kind: ReplicationGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            replicationGroupDescription: "Managed by Crossplane"
+            engine: redis
+            automaticFailoverEnabled: true
+            atRestEncryptionEnabled: true
+            transitEncryptionEnabled: true
+            authTokenSecretRef:
+              name: redis-auth
+              namespace: crossplane-system
+              key: token
+            autoGeneratePassword: true
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.nodeType
+          toFieldPath: spec.forProvider.nodeType
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.numCacheClusters
+          toFieldPath: spec.forProvider.numCacheClusters
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.engineVersion
+          toFieldPath: spec.forProvider.engineVersion
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.automaticFailover
+          toFieldPath: spec.forProvider.automaticFailoverEnabled

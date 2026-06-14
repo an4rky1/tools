@@ -89,3 +89,23 @@ variable "msk_number_of_brokers" {
   type        = number
   default     = 3
 }
+
+# --- Multi-region DR ---
+
+variable "dr_enabled" {
+  description = "Включить multi-region DNS failover в us-west-2"
+  type        = bool
+  default     = false
+}
+
+variable "dr_alb_dns_name" {
+  description = "DNS имя ALB в DR регионе (из dr/main.tf)"
+  type        = string
+  default     = ""
+}
+
+variable "dr_alb_zone_id" {
+  description = "Zone ID ALB в DR регионе"
+  type        = string
+  default     = ""
+}

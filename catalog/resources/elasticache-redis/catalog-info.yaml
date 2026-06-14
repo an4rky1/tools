@@ -1,0 +1,23 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# РЕСУРС: ElastiCache Redis
+# ОПИСАНИЕ: Кэш Redis и session store
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: elasticache-redis
+  title: ElastiCache Redis
+  description: AWS ElastiCache Redis — кэширование, сессии и очереди
+  tags:
+    - redis
+    - elasticache
+    - aws
+    - caching
+spec:
+  type: database
+  owner: group:platform-engineering
+  system: platform
+  dependsOn:
+    - component:default/terraform-infra

@@ -1,0 +1,60 @@
+# ============================================================================
+# ФАЙЛ: xpostgresql.yaml
+# ОПИСАНИЕ: Composition Definition — управляемый PostgreSQL (RDS)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: CompositeResourceDefinition
+metadata:
+  name: xpostgresqldatabases.platform.nestjs.io
+spec:
+  group: platform.nestjs.io
+  names:
+    kind: XPostgreSQLDatabase
+    plural: xpostgresqldatabases
+  claimNames:
+    kind: PostgreSQLDatabase
+    plural: postgresqldatabases
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                parameters:
+                  type: object
+                  properties:
+                    storageGB:
+                      type: integer
+                      default: 100
+                    instanceClass:
+                      type: string
+                      enum: ["db.t3.medium", "db.r6g.large", "db.r6g.xlarge"]
+                      default: "db.r6g.large"
+                    multiAZ:
+                      type: boolean
+                      default: false
+                    engineVersion:
+                      type: string
+                      default: "16.3"
+                    backupRetentionDays:
+                      type: integer
+                      default: 30
+                    deletionProtection:
+                      type: boolean
+                      default: true
+                    subnetIds:
+                      type: array
+                      items:
+                        type: string
+                  required:
+                    - subnetIds
+                  description: PostgreSQLDatabaseSpec
+              required:
+                - parameters

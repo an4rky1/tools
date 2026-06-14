@@ -1,0 +1,29 @@
+# ============================================================================
+# ФАЙЛ: redis-claim.yaml
+# ОПИСАНИЕ: Пример Claim — Redis для сервиса
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: platform.nestjs.io/v1alpha1
+kind: RedisCluster
+metadata:
+  name: user-service-cache
+  namespace: team-backend
+  labels:
+    app.kubernetes.io/managed-by: crossplane
+    app.kubernetes.io/component: cache
+    app.kubernetes.io/part-of: platform
+spec:
+  parameters:
+    nodeType: cache.r6g.large
+    numCacheClusters: 2
+    engineVersion: "7.1"
+    automaticFailover: true
+    subnetIds:
+      - subnet-0abc123def456
+      - subnet-0abc789def012
+  compositionRef:
+    name: xredisclusters.platform.nestjs.io
+  writeConnectionSecretToRef:
+    name: user-service-cache-conn
+    namespace: team-backend

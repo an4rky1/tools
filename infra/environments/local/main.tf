@@ -28,7 +28,7 @@ module "eks" {
 
   project_name            = var.project_name
   cluster_name            = var.cluster_name
-  cluster_version         = "1.28"
+  cluster_version         = "1.30"
   vpc_id                  = module.vpc.vpc_id
   private_subnet_ids      = module.vpc.private_subnet_ids
   public_subnet_ids       = module.vpc.public_subnet_ids
@@ -36,8 +36,9 @@ module "eks" {
   node_group_desired_size = var.node_group_desired_size
   node_group_min_size     = var.node_group_min_size
   node_group_max_size     = var.node_group_max_size
-  enable_fargate_profile  = false # Отключаем Fargate в local для скорости
-  common_tags             = var.common_tags
+  enable_fargate_profile           = false # Отключаем Fargate в local для скорости
+  cluster_endpoint_public_access   = true
+  common_tags                      = var.common_tags
 }
 
 # ----------------------------------------------------------------------------
@@ -66,6 +67,11 @@ module "security_groups" {
 # ----------------------------------------------------------------------------
 # 4. СЕРВИСЫ ДАННЫХ (RDS, ElastiCache, MSK)
 # ----------------------------------------------------------------------------
+resource "random_password" "db" {
+  length  = 24
+  special = false
+}
+
 module "rds" {
   source = "../../modules/rds"
 
@@ -75,7 +81,7 @@ module "rds" {
   database_security_group_id = module.security_groups.rds_security_group_id
   db_name                    = "nestjs_db"
   db_username                = "nestjs_admin"
-  db_password                = "LocalDevPassword123!" # Только для local!
+  db_password                = random_password.db.result
   instance_class             = var.db_instance_class
   multi_az                   = var.db_multi_az
   common_tags                = var.common_tags

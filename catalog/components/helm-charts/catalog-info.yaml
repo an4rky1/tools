@@ -1,0 +1,27 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# КОМПОНЕНТ: Helm Charts
+# ОПИСАНИЕ: Helm-чарты для деплоя сервисов в Kubernetes
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: helm-charts
+  title: Helm Charts
+  description: Helm-чарты для развёртывания микросервисов и инфраструктурных компонентов
+  tags:
+    - helm
+    - kubernetes
+    - charts
+    - packaging
+  annotations:
+    github.com/project-slug: nestjs-microservices/helm-charts
+    backstage.io/techdocs-ref: dir:./k8s/charts
+spec:
+  type: infrastructure
+  lifecycle: production
+  owner: group:platform-engineering
+  system: platform
+  dependsOn:
+    - component:default/terraform-infra

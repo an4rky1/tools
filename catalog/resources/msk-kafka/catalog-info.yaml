@@ -1,0 +1,24 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# РЕСУРС: MSK Kafka
+# ОПИСАНИЕ: Событийная шина Apache Kafka
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: msk-kafka
+  title: MSK Kafka
+  description: AWS MSK (Managed Streaming for Apache Kafka) — событийная шина для асинхронного взаимодействия сервисов
+  tags:
+    - kafka
+    - msk
+    - aws
+    - messaging
+    - event-bus
+spec:
+  type: messaging
+  owner: group:platform-engineering
+  system: platform
+  dependsOn:
+    - component:default/terraform-infra

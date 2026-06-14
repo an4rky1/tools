@@ -18,10 +18,18 @@ module "acm" {
 module "route53" {
   source = "../../global/route53"
 
-  project_name = var.project_name
-  domain_name  = var.domain_name
-  alb_dns_name = module.alb.alb_dns_name
-  alb_zone_id  = module.alb.alb_zone_id
+  project_name        = var.project_name
+  domain_name         = var.domain_name
+  primary_alb_dns_name = module.alb.alb_dns_name
+  primary_alb_zone_id  = module.alb.alb_zone_id
+  primary_region      = "us-east-1"
+
+  dr_enabled     = var.dr_enabled
+  dr_alb_dns_name = var.dr_alb_dns_name
+  dr_alb_zone_id  = var.dr_alb_zone_id
+  dr_region      = "us-west-2"
+
+  common_tags = {}
 }
 
 # ----------------------------------------------------------------------------
@@ -47,7 +55,7 @@ module "eks" {
 
   project_name            = var.project_name
   cluster_name            = var.cluster_name
-  cluster_version         = "1.28"
+  cluster_version         = "1.30"
   vpc_id                  = module.vpc.vpc_id
   private_subnet_ids      = module.vpc.private_subnet_ids
   public_subnet_ids       = module.vpc.public_subnet_ids
@@ -55,8 +63,10 @@ module "eks" {
   node_group_desired_size = var.node_group_desired_size
   node_group_min_size     = var.node_group_min_size
   node_group_max_size     = var.node_group_max_size
-  enable_fargate_profile  = true # Включаем Fargate для системных подов в prod
-  common_tags             = {}
+  enable_fargate_profile           = true
+  cluster_endpoint_public_access   = false
+  karpenter_node_role_arn          = module.karpenter.node_role_arn
+  common_tags                      = {}
 }
 
 # ----------------------------------------------------------------------------
@@ -85,6 +95,21 @@ module "security_groups" {
 # ----------------------------------------------------------------------------
 # 5. СЕРВИСЫ ДАННЫХ (RDS, ElastiCache, MSK)
 # ----------------------------------------------------------------------------
+resource "random_password" "db" {
+  length  = 32
+  special = false
+}
+
+resource "aws_secretsmanager_secret" "db" {
+  name                    = "${var.project_name}-db-password"
+  recovery_window_in_days = 7
+}
+
+resource "aws_secretsmanager_secret_version" "db" {
+  secret_id     = aws_secretsmanager_secret.db.id
+  secret_string = random_password.db.result
+}
+
 module "rds" {
   source = "../../modules/rds"
 
@@ -94,14 +119,12 @@ module "rds" {
   database_security_group_id = module.security_groups.rds_security_group_id
   db_name                    = "nestjs_db"
   db_username                = "nestjs_admin"
-  # В production пароль ДОЛЖЕН браться из AWS Secrets Manager, а не хардкодиться
-  # db_password = data.aws_secretsmanager_secret_version.db_password.secret_string
-  db_password       = "GenerateAndStoreInSecretsManager!" # Placeholder для примера структуры
-  instance_class    = var.db_instance_class
-  engine_version    = "15.4"
-  multi_az          = var.db_multi_az
-  storage_allocated = 100
-  common_tags       = {}
+  db_password                = random_password.db.result
+  instance_class             = var.db_instance_class
+  engine_version             = "15.4"
+  multi_az                   = var.db_multi_az
+  storage_allocated          = 100
+  common_tags                = {}
 }
 
 module "elasticache" {
@@ -164,4 +187,28 @@ module "s3_logs" {
   bucket_suffix      = "logs"
   versioning_enabled = true
   common_tags        = {}
+}
+
+# ----------------------------------------------------------------------------
+# 7. БЭКАПЫ (Velero)
+# ----------------------------------------------------------------------------
+module "velero" {
+  source = "../../modules/velero"
+
+  project_name        = var.project_name
+  aws_account_id      = var.aws_account_id
+  oidc_provider_url   = module.eks.oidc_provider_url
+  oidc_provider_arn   = module.eks.oidc_provider_arn
+  backup_retention_days = 30
+  common_tags         = {}
+}
+
+# ----------------------------------------------------------------------------
+# 8. АВТОМАСШТАБИРОВАНИЕ УЗЛОВ (Karpenter)
+# ----------------------------------------------------------------------------
+module "karpenter" {
+  source = "../../modules/karpenter"
+
+  project_name = var.project_name
+  common_tags  = {}
 }

@@ -1,0 +1,19 @@
+# ============================================================================
+# ФАЙЛ: business.yaml
+# ОПИСАНИЕ: Бизнес-система — микросервисы приложения
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: business
+  title: Business Microservices
+  description: Бизнес-микросервисы, реализующие доменную логику e-commerce платформы
+  tags:
+    - nestjs
+    - microservices
+    - typescript
+    - grpc
+spec:
+  owner: group:backend-team
+  domain: ecommerce

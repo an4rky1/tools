@@ -1,0 +1,27 @@
+# ============================================================================
+# ФАЙЛ: .yamllint.yml
+# ОПИСАНИЕ: Линтер YAML-файлов для единообразия во всём проекте
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+extends: default
+
+rules:
+  line-length:
+    max: 200
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  indentation:
+    indent-sequences: consistent
+    spaces: 2
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  brackets:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  document-start:
+    present: false
+  truthy:
+    allowed-values: ['true', 'false', 'yes', 'no']
+    check-keys: false

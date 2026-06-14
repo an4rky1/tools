@@ -1,0 +1,26 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# ОПИСАНИЕ: Корневой каталог Backstage — импортирует все компоненты платформы
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: nestjs-microservices-catalog
+  description: Корневой каталог платформы NestJS Microservices
+spec:
+  targets:
+    - ./systems/platform.yaml
+    - ./systems/business.yaml
+    - ./domains/ecommerce.yaml
+    - ./services/api-gateway/catalog-info.yaml
+    - ./services/user-service/catalog-info.yaml
+    - ./services/order-service/catalog-info.yaml
+    - ./services/notification-service/catalog-info.yaml
+    - ./components/terraform-infra/catalog-info.yaml
+    - ./components/helm-charts/catalog-info.yaml
+    - ./components/argo-cd/catalog-info.yaml
+    - ./resources/rds-postgresql/catalog-info.yaml
+    - ./resources/elasticache-redis/catalog-info.yaml
+    - ./resources/msk-kafka/catalog-info.yaml

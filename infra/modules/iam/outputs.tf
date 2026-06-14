@@ -18,3 +18,8 @@ output "cluster_autoscaler_role_arn" {
   description = "ARN IAM роли для Cluster Autoscaler"
   value       = aws_iam_role.cluster_autoscaler.arn
 }
+
+output "karpenter_controller_role_arn" {
+  description = "ARN IAM роли для Karpenter Controller"
+  value       = aws_iam_role.karpenter_controller.arn
+}

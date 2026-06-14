@@ -1,0 +1,51 @@
+# ============================================================================
+# KYVERNO POLICY: Disallow Latest Tag
+# ОПИСАНИЕ: Запрещает использование тега :latest в образах контейнеров
+# ВЕРСИЯ: 1.0.0
+# ДЕЙСТВИЕ: enforce
+# ============================================================================
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+  annotations:
+    policies.kyverno.io/title: Disallow Latest Tag
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: require-image-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Использование тега ':latest' запрещено. Укажите конкретную версию."
+        pattern:
+          spec:
+            template:
+              spec:
+                containers:
+                  - image: "!*:latest"
+    - name: require-image-tag-cronjob
+      match:
+        any:
+          - resources:
+              kinds:
+                - CronJob
+      validate:
+        message: "Использование тега ':latest' запрещено в CronJob."
+        pattern:
+          spec:
+            jobTemplate:
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - image: "!*:latest"

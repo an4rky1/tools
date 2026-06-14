@@ -44,7 +44,7 @@ resource "aws_eks_cluster" "main" {
   vpc_config {
     subnet_ids              = concat(var.private_subnet_ids, var.public_subnet_ids)
     endpoint_private_access = true
-    endpoint_public_access  = true # В production рекомендуется false + доступ через VPN/Direct Connect
+    endpoint_public_access  = var.cluster_endpoint_public_access
   }
 
   # Включаем шифрование секретов через KMS (используем дефолтный ключ EKS для простоты модуля, 
@@ -234,4 +234,15 @@ resource "aws_iam_role_policy_attachment" "eks_fargate_policy" {
   count      = var.enable_fargate_profile ? 1 : 0
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSFargatePodExecutionRolePolicy"
   role       = aws_iam_role.eks_fargate[0].name
+}
+
+# ----------------------------------------------------------------------------
+# 8. ACCESS ENTRY ДЛЯ KARPENTER NODE ROLE (EKS API v2)
+# ----------------------------------------------------------------------------
+resource "aws_eks_access_entry" "karpenter_node" {
+  count = var.karpenter_node_role_arn != "" ? 1 : 0
+
+  cluster_name  = aws_eks_cluster.main.name
+  principal_arn = var.karpenter_node_role_arn
+  type          = "EC2_LINUX"
 }

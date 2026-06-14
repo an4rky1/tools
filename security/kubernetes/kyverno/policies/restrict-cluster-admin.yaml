@@ -1,0 +1,30 @@
+# ============================================================================
+# KYVERNO POLICY: Restrict Cluster Admin
+# ОПИСАНИЕ: Запрещает создание ClusterRoleBinding с ролью cluster-admin
+# ВЕРСИЯ: 1.0.0
+# ДЕЙСТВИЕ: enforce
+# ============================================================================
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-cluster-admin
+  annotations:
+    policies.kyverno.io/title: Restrict Cluster Admin
+    policies.kyverno.io/severity: critical
+spec:
+  validationFailureAction: Enforce
+  rules:
+    - name: cluster-admin-bindings
+      match:
+        any:
+          - resources:
+              kinds:
+                - ClusterRoleBinding
+      validate:
+        message: "Создание ClusterRoleBinding с ролью cluster-admin запрещено. Используйте именованные роли с минимальными правами."
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.roleRef.name }}"
+                operator: Equals
+                value: cluster-admin

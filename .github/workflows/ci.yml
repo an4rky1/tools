@@ -10,9 +10,12 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - "apps/**"
-      - "packages/**"
       - ".github/workflows/ci.yml"
+      - "docker/**"
+      - "k8s/**"
+      - "infra/**"
+      - "security/**"
+      - "monitoring/**"
   push:
     branches: [feature/**, bugfix/**]
 

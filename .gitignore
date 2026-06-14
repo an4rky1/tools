@@ -47,6 +47,14 @@ secrets/
 .DS_Store
 Thumbs.db
 
+# --- Go (для Terratest в tests/) ---
+tests/terraform/.terraform/
+tests/terraform/*.tfstate
+tests/terraform/go.sum
+
+# --- SOPS ---
+secrets/sops/keys/
+
 # --- Python (для pre-commit и скриптов) ---
 __pycache__/
 *.py[cod]

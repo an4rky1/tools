@@ -1,39 +1,77 @@
 # ============================================================================
 # HELM VALUES: Loki
-# ОПИСАНИЕ: Конфигурация агрегатора логов Loki для Kubernetes
+# ОПИСАНИЕ: Агрегатор логов — HA режим с хранением в S3
 # ВЕРСИЯ: 1.0.0
-# ПРИНЦИП: Scalable mode с хранением в S3 (или local для dev), 30 дней ретеншена
+# ПРИНЦИП: SimpleScalable (read/write/backend), S3 storage, 30d retention
 # ============================================================================
 
 loki:
-  # Включение режима масштабируемости (read/write разделение)
   deploymentMode: SimpleScalable
 
-  # Хранение конфигурации
   storage:
     type: s3
     s3:
-      # В production использовать реальный bucket и IAM роль (IRSA)
       s3: s3://nestjs-microservices-logs-prod-123456789012
       region: us-east-1
       s3ForcePathStyle: false
 
-  # Настройки ретенции (удаление старых логов для экономии)
-  retention_period: 30d
+  schemaConfig:
+    configs:
+      - from: "2024-01-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
 
-  # Ресурсы для компонентов Loki
+  retention_period: 30d
+  retention_delete_worker:
+    enabled: true
+
+  ingester:
+    max_chunk_age: 2h
+    chunk_encoding: snappy
+
+  querier:
+    max_concurrent: 8
+
+  compactor:
+    retention_enabled: true
+    delete_request_store: true
+
   read:
     replicas: 2
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 5
+      targetCPUUtilizationPercentage: 75
     resources:
       requests:
-        cpu: 100m
-        memory: 256Mi
-      limits:
-        cpu: 500m
+        cpu: 200m
         memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
 
   write:
     replicas: 2
+    autoscaling:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 8
+      targetCPUUtilizationPercentage: 75
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 2000m
+        memory: 2Gi
+
+  backend:
+    replicas: 2
     resources:
       requests:
         cpu: 100m
@@ -42,13 +80,15 @@ loki:
         cpu: 500m
         memory: 512Mi
 
-  backend:
-    replicas: 1
-    resources:
-      requests:
-        cpu: 100m
-        memory: 256Mi
-
-# Отключаем встроенный promtail, так как мы установим его отдельно с кастомной конфигурацией
 promtail:
   enabled: false
+
+monitoring:
+  dashboards:
+    enabled: true
+  rules:
+    enabled: true
+  alerts:
+    enabled: true
+  serviceMonitor:
+    enabled: true

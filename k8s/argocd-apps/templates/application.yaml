@@ -4,7 +4,7 @@
 # ВЕРСИЯ: 1.0.0
 # ПРИНЦИП: Автоматическая синхронизация (auto-sync), самоисцеление (self-heal) и очистка (prune)
 # ============================================================================
-{{- range .Values.applications }}
+{ {- range .Values.applications } }
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application

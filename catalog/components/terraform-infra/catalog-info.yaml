@@ -1,0 +1,27 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# КОМПОНЕНТ: Terraform Infrastructure
+# ОПИСАНИЕ: Инфраструктура AWS, управляемая через Terraform
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: terraform-infra
+  title: Terraform Infrastructure
+  description: Модули Terraform для управления AWS-инфраструктурой (VPC, EKS, RDS, ElastiCache, MSK, ALB)
+  tags:
+    - terraform
+    - iac
+    - aws
+    - infrastructure
+  annotations:
+    github.com/project-slug: nestjs-microservices/infra
+    backstage.io/techdocs-ref: dir:./infra/docs
+spec:
+  type: infrastructure
+  lifecycle: production
+  owner: group:platform-engineering
+  system: platform
+  providesApis:
+    - terraform-modules

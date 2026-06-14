@@ -1,0 +1,23 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# РЕСУРС: RDS PostgreSQL
+# ОПИСАНИЕ: Управляемая база данных PostgreSQL
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: rds-postgresql
+  title: RDS PostgreSQL
+  description: AWS RDS PostgreSQL — основная база данных платформы
+  tags:
+    - postgresql
+    - rds
+    - aws
+    - database
+spec:
+  type: database
+  owner: group:platform-engineering
+  system: platform
+  dependsOn:
+    - component:default/terraform-infra

@@ -1,0 +1,18 @@
+# ============================================================================
+# ФАЙЛ: ecommerce.yaml
+# ОПИСАНИЕ: Домен e-commerce, объединяющий все системы платформы
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: ecommerce
+  title: E-Commerce Platform
+  description: Домен электронной коммерции — управление пользователями, заказами, платежами и уведомлениями
+  tags:
+    - ecommerce
+    - nestjs
+    - microservices
+    - aws
+spec:
+  owner: group:platform-engineering

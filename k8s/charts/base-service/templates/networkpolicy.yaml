@@ -7,11 +7,13 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: { { include "base-service.fullname" . } }
-  labels: { { - include "base-service.labels" . | nindent 4 } }
+  name: {{ include "base-service.fullname" . }}
+  labels:
+    {{- include "base-service.labels" . | nindent 4 }}
 spec:
   podSelector:
-    matchLabels: { { - include "base-service.selectorLabels" . | nindent 6 } }
+    matchLabels:
+      {{- include "base-service.selectorLabels" . | nindent 6 }}
   policyTypes:
     - Ingress
     - Egress
@@ -23,7 +25,7 @@ spec:
               name: ingress-nginx # Или alb-ingress, в зависимости от установки
       ports:
         - protocol: TCP
-          port: { { .Values.service.targetPort } }
+          port: {{ .Values.service.targetPort }}
   egress:
     # Разрешаем DNS-запросы (обязательно для работы большинства приложений)
     - to:

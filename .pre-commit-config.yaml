@@ -1,13 +1,28 @@
 # ============================================================================
 # ФАЙЛ: .pre-commit-config.yaml
 # ОПИСАНИЕ: Автоматическая проверка кода перед коммитом
-# ВЕРСИЯ: 1.0.0
+# ВЕРСИЯ: 2.0.0
 # ПРИНЦИП: Fail fast на локальной машине разработчика
 # ============================================================================
 repos:
-  # 1. Базовые проверки
+  # 1. EditorConfig — проверка стиля
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
+    rev: 3.0.3
+    hooks:
+      - id: editorconfig-checker
+        exclude: "^docs/adr/"
+
+  # 2. Prettier — автоформатирование YAML/JSON/MD
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        files: "\\.(yaml|yml|json|md)$"
+        args: ["--config", ".prettierrc.json"]
+
+  # 3. Базовые проверки
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.5.0
+    rev: v5.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -16,6 +31,8 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: detect-private-key
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
 
   # 2. Terraform
   - repo: https://github.com/antonbabenko/pre-commit-terraform

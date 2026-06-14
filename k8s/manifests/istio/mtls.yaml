@@ -1,0 +1,22 @@
+# ============================================================================
+# ISTIO: mTLS Strict Mode
+# ОПИСАНИЕ: Весь трафик между подами шифруется (mTLS STRICT)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: nestjs-production
+spec:
+  mtls:
+    mode: STRICT

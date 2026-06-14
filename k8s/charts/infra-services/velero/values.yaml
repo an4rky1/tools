@@ -1,0 +1,81 @@
+# ============================================================================
+# HELM VALUES: Velero
+# ОПИСАНИЕ: Бэкап и восстановление Kubernetes ресурсов + PV snapshots
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Ежедневные бэкапы + бэкап перед каждым деплоем
+# ============================================================================
+
+namespace:
+  name: velero
+
+credentials:
+  useSecret: false
+  existingSecret: ""
+
+configuration:
+  provider: aws
+  backupStorageLocation:
+    name: default
+    bucket: nestjs-microservices-velero-backups-123456789012
+    config:
+      region: us-east-1
+      kmsKeyId: ""
+  volumeSnapshotLocation:
+    name: default
+    config:
+      region: us-east-1
+
+serviceAccount:
+  server:
+    create: true
+    name: velero
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-velero-role"
+
+initContainers:
+  - name: velero-plugin-for-aws
+    image: velero/velero-plugin-for-aws:v1.9.0
+    volumeMounts:
+      - mountPath: /target
+        name: plugins
+
+schedules:
+  daily:
+    disabled: false
+    schedule: "0 2 * * *"
+    template:
+      ttl: "720h"
+      includedNamespaces:
+        - nestjs-production
+        - monitoring
+      includedResources:
+        - deployments
+        - statefulsets
+        - configmaps
+        - secrets
+        - pvc
+      storageLocation: default
+      volumeSnapshotLocations:
+        - default
+
+  weekly-full:
+    disabled: false
+    schedule: "0 3 * * 0"
+    template:
+      ttl: "2160h"
+      includedNamespaces:
+        - nestjs-production
+        - monitoring
+      snapshotMoveData: true
+      storageLocation: default
+      volumeSnapshotLocations:
+        - default
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8085"
+
+metrics:
+  enabled: true
+
+podVolumeRestore: {}

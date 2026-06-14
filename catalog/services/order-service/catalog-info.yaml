@@ -1,0 +1,35 @@
+# ============================================================================
+# ФАЙЛ: catalog-info.yaml
+# СЕРВИС: Order Service
+# ОПИСАНИЕ: Управление заказами, обработка через Kafka
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: order-service
+  title: Order Service
+  description: NestJS микросервис управления заказами с событийно-ориентированной архитектурой через Kafka
+  tags:
+    - nestjs
+    - microservice
+    - kafka
+    - event-driven
+    - typescript
+  annotations:
+    github.com/project-slug: nestjs-microservices/order-service
+    backstage.io/techdocs-ref: dir:./docs
+    grafana/overview-dashboard: order-service-overview
+    sonarqube.org/project-key: nestjs-microservices_order-service
+spec:
+  type: service
+  lifecycle: production
+  owner: group:backend-team
+  system: business
+  dependsOn:
+    - component:default/terraform-infra
+    - component:default/helm-charts
+    - resource:default/rds-postgresql
+    - resource:default/msk-kafka
+  consumesApis:
+    - api-gateway-rest

@@ -1,0 +1,52 @@
+# ============================================================================
+# ФАЙЛ: xkafka.yaml
+# ОПИСАНИЕ: Composition Definition — управляемый Kafka (MSK)
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: CompositeResourceDefinition
+metadata:
+  name: xkafkaclusters.platform.nestjs.io
+spec:
+  group: platform.nestjs.io
+  names:
+    kind: XKafkaCluster
+    plural: xkafkaclusters
+  claimNames:
+    kind: KafkaCluster
+    plural: kafkaclusters
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                parameters:
+                  type: object
+                  properties:
+                    kafkaVersion:
+                      type: string
+                      default: "3.7.0"
+                    brokerNodeCount:
+                      type: integer
+                      default: 3
+                    brokerNodeType:
+                      type: string
+                      default: "kafka.m5.large"
+                    storageGBPerBroker:
+                      type: integer
+                      default: 1000
+                    subnetIds:
+                      type: array
+                      items:
+                        type: string
+                  required:
+                    - subnetIds
+              required:
+                - parameters

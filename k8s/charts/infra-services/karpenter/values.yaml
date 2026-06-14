@@ -1,0 +1,28 @@
+# ============================================================================
+# HELM VALUES: Karpenter
+# ОПИСАНИЕ: Провижининг узлов EC2 для Kubernetes
+# ВЕРСИЯ: 1.0.0
+# ПРИНЦИП: Spot-first, разнообразие инстансов, interruption handling
+# ============================================================================
+
+serviceAccount:
+  create: true
+  name: karpenter
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-karpenter-controller-role"
+
+settings:
+  aws:
+    interruptionQueueName: "nestjs-microservices-karpenter-interruption"
+  clusterName: "nestjs-prod-eks"
+  clusterEndpoint: ""
+
+replicas: 2
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi

@@ -170,3 +170,76 @@ resource "aws_iam_role_policy" "cluster_autoscaler_policy" {
     ]
   })
 }
+
+# ----------------------------------------------------------------------------
+# 4. IRSA РОЛЬ: Karpenter Controller
+# ОПИСАНИЕ: Позволяет Karpenter провижинить EC2 инстансы для подов
+# ----------------------------------------------------------------------------
+resource "aws_iam_role" "karpenter_controller" {
+  name = "${var.project_name}-karpenter-controller-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = var.oidc_provider_arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "${replace(var.oidc_provider_url, "https://", "")}:sub" = "system:serviceaccount:karpenter:karpenter"
+            "${replace(var.oidc_provider_url, "https://", "")}:aud" = "sts.amazonaws.com"
+          }
+        }
+      }
+    ]
+  })
+
+  tags = merge(var.common_tags, { Name = "${var.project_name}-karpenter-controller" })
+}
+
+resource "aws_iam_role_policy" "karpenter_controller" {
+  name = "${var.project_name}-karpenter-controller-policy"
+  role = aws_iam_role.karpenter_controller.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Resource = "*"
+        Action = [
+          "ec2:DescribeInstanceTypes",
+          "ec2:DescribeInstanceOfferings",
+          "ec2:DescribeSpotPriceHistory",
+          "ec2:DescribeInstances",
+          "ec2:DescribeImages",
+          "ec2:DescribeSecurityGroups",
+          "ec2:DescribeSubnets",
+          "ec2:DescribeLaunchTemplates",
+          "ec2:DescribeAvailabilityZones",
+          "ssm:GetParameter"
+        ]
+      },
+      {
+        Effect = "Allow"
+        Resource = "*"
+        Action = [
+          "ec2:RunInstances",
+          "ec2:CreateFleet",
+          "ec2:TerminateInstances",
+          "ec2:CreateTags",
+          "ec2:CreateLaunchTemplate",
+          "iam:PassRole"
+        ]
+      },
+      {
+        Effect = "Allow"
+        Resource = "arn:aws:iam::${var.aws_account_id}:role/${var.project_name}-karpenter-node"
+        Action = "iam:PassRole"
+      }
+    ]
+  })
+}

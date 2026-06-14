@@ -52,6 +52,22 @@ mkdir -p docker/localstack
 mkdir -p docker/minikube
 mkdir -p docker/scripts
 
+mkdir -p catalog/services/{api-gateway,user-service,order-service,notification-service}
+mkdir -p catalog/components/{terraform-infra,helm-charts,argo-cd}
+mkdir -p catalog/resources/{rds-postgresql,elasticache-redis,msk-kafka}
+mkdir -p catalog/systems
+mkdir -p catalog/domains
+
+mkdir -p platform/crossplane/{providers,compositions,claims,definitions}
+
+mkdir -p secrets/{external-secrets,sops/{encrypted,keys},vault,templates}
+
+mkdir -p tests/{terraform,kubernetes,security,integration}
+
+mkdir -p docs/adr
+
+mkdir -p scripts/catalog
+
 mkdir -p docs
 mkdir -p scripts
 
@@ -169,6 +185,55 @@ touch docker/{Makefile,README.md}
 
 # --- ФАЗА 7: ROOT & DOCS ---
 touch docs/{architecture.md,runbook.md,onboarding.md,migration-local-to-aws.md,disaster-recovery.md,cost-optimization.md,security-checklist.md,troubleshooting.md}
+# --- ФАЗА 8: CATALOG ---
+touch catalog/catalog-info.yaml
+touch catalog/systems/{platform.yaml,business.yaml}
+touch catalog/domains/ecommerce.yaml
+touch catalog/services/api-gateway/catalog-info.yaml
+touch catalog/services/user-service/catalog-info.yaml
+touch catalog/services/order-service/catalog-info.yaml
+touch catalog/services/notification-service/catalog-info.yaml
+touch catalog/components/terraform-infra/catalog-info.yaml
+touch catalog/components/helm-charts/catalog-info.yaml
+touch catalog/components/argo-cd/catalog-info.yaml
+touch catalog/resources/rds-postgresql/catalog-info.yaml
+touch catalog/resources/elasticache-redis/catalog-info.yaml
+touch catalog/resources/msk-kafka/catalog-info.yaml
+touch catalog/README.md
+
+# --- ФАЗА 9: PLATFORM (Crossplane) ---
+touch platform/crossplane/{provider.yaml,provider-config.yaml,README.md}
+touch platform/crossplane/definitions/{xpostgresql.yaml,xredis.yaml,xkafka.yaml}
+touch platform/crossplane/compositions/{postgresql.yaml,redis.yaml,kafka.yaml}
+touch platform/crossplane/claims/{postgresql-claim.yaml,redis-claim.yaml}
+
+# --- ФАЗА 10: SECRETS ---
+touch secrets/external-secrets/{cluster-secret-store.yaml,push-secret.yaml,external-secret-template.yaml}
+touch secrets/sops/{.sops.yaml,README.md}
+touch secrets/sops/encrypted/example-secret.yaml
+touch secrets/vault/{agent-injector.yaml,README.md}
+touch secrets/templates/secret.yaml.tpl
+touch secrets/README.md
+
+# --- ФАЗА 11: TESTS ---
+touch tests/terraform/{vpc_test.go,eks_test.go,go.mod}
+touch tests/kubernetes/{conftest_helm.yaml,policy_test.sh}
+touch tests/security/{opa_test.sh}
+touch tests/integration/{localstack_test.sh}
+touch tests/README.md
+
+# --- ФАЗА 12: ADR ---
+touch docs/adr/{README.md,001-choose-eks-over-ecs.md,002-choose-argocd-for-gitops.md,003-choose-istio-for-service-mesh.md,004-choose-terraform-over-crossplane.md}
+
+# --- ROOT CONFIG FILES ---
+touch .editorconfig
+touch .yamllint.yml
+touch .terraform-docs.yml
+touch .markdownlint.json
+touch .prettierrc.json
+touch .trivyignore
+touch renovate.json
+
 touch scripts/{setup-local.sh,setup-aws.sh,validate-all.sh,generate-docs.sh,pre-commit.sh}
 touch .gitignore
 touch .pre-commit-config.yaml

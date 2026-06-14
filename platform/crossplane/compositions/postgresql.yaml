@@ -1,0 +1,120 @@
+# ============================================================================
+# ФАЙЛ: postgresql.yaml
+# ОПИСАНИЕ: Composition — сборка RDS PostgreSQL из примитивов Provider AWS
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xpostgresqldatabases.platform.nestjs.io
+  labels:
+    provider: aws
+    type: database
+    engine: postgresql
+spec:
+  compositeTypeRef:
+    apiVersion: platform.nestjs.io/v1alpha1
+    kind: XPostgreSQLDatabase
+  resources:
+    - name: security-group
+      base:
+        apiVersion: ec2.aws.upbound.io/v1beta1
+        kind: SecurityGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            vpcIdSelector:
+              matchLabels:
+                crossplane.io/claim-name: "placeholder"
+            ingress:
+              - fromPort: 5432
+                toPort: 5432
+                protocol: tcp
+                cidrBlocks:
+                  - "10.0.0.0/8"
+            tags:
+              Name: null
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.claimRef.name
+          toFieldPath: spec.forProvider.tags.Name
+          policy:
+            fromFieldPath: Required
+
+    - name: subnet-group
+      base:
+        apiVersion: rds.aws.upbound.io/v1beta1
+        kind: SubnetGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            subnetIds: []
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.subnetIds
+          toFieldPath: spec.forProvider.subnetIds
+
+    - name: parameter-group
+      base:
+        apiVersion: rds.aws.upbound.io/v1beta1
+        kind: ParameterGroup
+        spec:
+          forProvider:
+            region: us-east-1
+            family: "postgres16"
+            description: "Managed by Crossplane"
+            parameters:
+              - applyMethod: pending-reboot
+                name: shared_buffers
+                value: "{DBInstanceClassMemory*3/4}"
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.claimRef.name
+          toFieldPath: metadata.name
+
+    - name: rds-instance
+      base:
+        apiVersion: rds.aws.upbound.io/v1beta1
+        kind: Instance
+        spec:
+          forProvider:
+            region: us-east-1
+            engine: postgres
+            username: postgres
+            passwordSecretRef:
+              name: null
+              namespace: crossplane-system
+              key: password
+            autoGeneratePassword: true
+            skipFinalSnapshot: false
+            storageEncrypted: true
+            monitoringInterval: 60
+            monitoringRoleArn: "arn:aws:iam::123456789012:role/rds-monitoring"
+            performanceInsightsEnabled: true
+            performanceInsightsRetentionPeriod: 7
+            enabledCloudwatchLogsExports:
+              - postgresql
+              - upgrade
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.storageGB
+          toFieldPath: spec.forProvider.allocatedStorage
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.instanceClass
+          toFieldPath: spec.forProvider.instanceClass
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.multiAZ
+          toFieldPath: spec.forProvider.multiAz
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.engineVersion
+          toFieldPath: spec.forProvider.engineVersion
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.backupRetentionDays
+          toFieldPath: spec.forProvider.backupRetentionPeriod
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.parameters.deletionProtection
+          toFieldPath: spec.forProvider.deletionProtection
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.claimRef.name
+          toFieldPath: spec.forProvider.passwordSecretRef.name

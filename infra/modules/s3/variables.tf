@@ -42,3 +42,23 @@ variable "common_tags" {
     ManagedBy   = "Terraform"
   }
 }
+
+# --- Cross-region replication ---
+
+variable "replication_enabled" {
+  description = "Включить S3 cross-region replication в DR регион"
+  type        = bool
+  default     = false
+}
+
+variable "replication_destination_bucket_arn" {
+  description = "ARN destination bucket в DR регионе"
+  type        = string
+  default     = ""
+}
+
+variable "replication_destination_region" {
+  description = "Регион destination bucket"
+  type        = string
+  default     = ""
+}

@@ -1,0 +1,31 @@
+# ============================================================================
+# ФАЙЛ: postgresql-claim.yaml
+# ОПИСАНИЕ: Пример Claim — разработчик запрашивает PostgreSQL
+# ВЕРСИЯ: 1.0.0
+# ============================================================================
+
+apiVersion: platform.nestjs.io/v1alpha1
+kind: PostgreSQLDatabase
+metadata:
+  name: user-service-db
+  namespace: team-backend
+  labels:
+    app.kubernetes.io/managed-by: crossplane
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: platform
+spec:
+  parameters:
+    storageGB: 100
+    instanceClass: db.r6g.large
+    multiAZ: true
+    engineVersion: "16.3"
+    backupRetentionDays: 30
+    deletionProtection: true
+    subnetIds:
+      - subnet-0abc123def456
+      - subnet-0abc789def012
+  compositionRef:
+    name: xpostgresqldatabases.platform.nestjs.io
+  writeConnectionSecretToRef:
+    name: user-service-db-conn
+    namespace: team-backend

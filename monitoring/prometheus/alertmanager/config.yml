@@ -24,6 +24,17 @@ route:
     - match:
         team: database
       receiver: "database-team"
+    # Критичные инфраструктурные алерты дублируются в PagerDuty
+    - match:
+        severity: critical
+        team: platform
+      receiver: "pagerduty-critical"
+      continue: true
+    # CCIO/SRE алерты в OpsGenie
+    - match_re:
+        severity: critical|warning
+      receiver: "opsgenie-team"
+      continue: true
 
 receivers:
   - name: "default-receiver"
@@ -46,6 +57,26 @@ receivers:
         send_resolved: true
         title: "🗄️ DB Alert: {{ .CommonLabels.alertname }}"
         text: "{{ .CommonAnnotations.description }}"
+
+  - name: "pagerduty-critical"
+    pagerduty_configs:
+      - routing_key: "<PAGERDUTY_INTEGRATION_KEY>"
+        severity: critical
+        description: "{{ .CommonAnnotations.description }}"
+        client: "EKS Monitoring"
+        details:
+          cluster: "{{ .ExternalLabels.cluster }}"
+          alertname: "{{ .CommonLabels.alertname }}"
+
+  - name: "opsgenie-team"
+    opsgenie_configs:
+      - api_key: "<OPSGENIE_API_KEY>"
+        priority: "{{ if eq .CommonLabels.severity \"critical\" }}P1{{ else }}P2{{ end }}"
+        message: "{{ .CommonLabels.alertname }}"
+        description: "{{ .CommonAnnotations.description }}"
+        tags:
+          - "kubernetes"
+          - "{{ .CommonLabels.severity }}"
 
 # Подавление алертов: если узел не готов, не алертить о каждом поде на этом узле
 inhibit_rules:

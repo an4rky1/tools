@@ -1,0 +1,62 @@
+# ============================================================================
+# HELM VALUES: Istio
+# ОПИСАНИЕ: Service Mesh — mTLS, трассировка, авторизация, canary
+# ВЕРСИЯ: 1.0.0
+# УСТАНОВКА:
+#   helm install istio-base oci://us-east-1.dkr.ecr.amazonaws.com/eks/istio/base --version 1.22.0
+#   helm install istiod oci://us-east-1.dkr.ecr.amazonaws.com/eks/istio/istiod --version 1.22.0 \
+#     --values k8s/charts/infra-services/istio/values.yaml
+#   helm install istio-ingress oci://us-east-1.dkr.ecr.amazonaws.com/eks/istio/ingress \
+#     --version 1.22.0 --values k8s/charts/infra-services/istio/ingress-values.yaml
+# ============================================================================
+
+global:
+  meshID: "nestjs-mesh"
+  multiCluster:
+    clusterName: "nestjs-prod-eks"
+  proxy:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+meshConfig:
+  enableTracing: true
+  extensionProviders:
+    - name: "opentelemetry"
+      opentelemetry:
+        port: 4317
+        service: "otel-collector.monitoring.svc.cluster.local"
+  defaultConfig:
+    tracing:
+      sampling: 100
+      zipkin:
+        address: "otel-collector.monitoring.svc.cluster.local:9411"
+    proxyMetadata:
+      ISTIO_META_DNS_CAPTURE: "true"
+      ISTIO_META_DNS_AUTO_ALLOCATE: "true"
+
+  accessLogFile: /dev/stdout
+  accessLogEncoding: JSON
+  enableEnvoyAccessLogService: true
+
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+
+pilot:
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+  autoscaleEnabled: true
+  autoscaleMin: 2
+  autoscaleMax: 5
+  env:
+    PILOT_ENABLE_ALPHA_GATEWAY_API: false
+    PILOT_ENABLE_K8S_SELECT_WORKLOAD_ENTRIES: false

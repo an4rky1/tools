@@ -1,0 +1,21 @@
+# ============================================================================
+# ФАЙЛ: platform.yaml
+# ОПИСАНИЕ: Платформенная система — инфраструктурные компоненты
+# ============================================================================
+
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: platform
+  title: Platform Infrastructure
+  description: Базовая инфраструктура платформы: Kubernetes, CI/CD, observability, security
+  tags:
+    - kubernetes
+    - terraform
+    - argocd
+    - observability
+    - security
+    - aws
+spec:
+  owner: group:platform-engineering
+  domain: ecommerce
