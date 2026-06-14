@@ -125,7 +125,7 @@ jobs:
             sbom-spdx.json
 
       - name: Attach SBOM to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: sbom-cyclonedx.json
