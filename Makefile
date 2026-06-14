@@ -83,22 +83,7 @@ test-integration: ## Интеграционные тесты LocalStack
 
 catalog-validate: ## Валидация Backstage catalog-info.yaml файлов
 	@echo "📋 Валидация каталога..."
-	@python3 -c "
-import yaml, sys, os, glob
-errors = 0
-for f in glob.glob('catalog/**/catalog-info.yaml', recursive=True):
-    with open(f) as fp:
-        try:
-            doc = yaml.safe_load(fp)
-            if doc and 'apiVersion' in doc and 'kind' in doc:
-                print(f'  ✅ {f} ({doc[\"kind\"]})')
-            elif doc:
-                print(f'  ⚠️  {f} (неполный манифест)')
-        except yaml.YAMLError as e:
-            print(f'  ❌ {f}: {e}')
-            errors += 1
-sys.exit(errors)
-	"
+	@./scripts/catalog/validate-catalog.sh
 
 catalog-generate: ## Генерация документации каталога
 	@echo "📋 Генерация документации каталога..."
