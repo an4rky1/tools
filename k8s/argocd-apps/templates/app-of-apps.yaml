@@ -7,16 +7,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: { { include "argocd-apps.rootAppName" . } }
+  name: {{ include "argocd-apps.rootAppName" . }}
   namespace: argocd
   labels:
     app.kubernetes.io/managed-by: Helm
 spec:
-  project: default # Root app обычно находится в проекте default или специальном bootstrap-проекте
+  project: default
 
   source:
-    repoURL: { { .Values.global.repoURL } }
-    targetRevision: { { .Values.global.targetRevision } }
+    repoURL: {{ .Values.global.repoURL }}
+    targetRevision: {{ .Values.global.targetRevision }}
     path: k8s/argocd-apps # Путь к этому самому чарту
     helm:
       # В production можно явно указать values-production.yaml

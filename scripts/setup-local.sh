@@ -22,5 +22,9 @@ echo "📡 Деплой базовых манифестов в Minikube..."
 make -C k8s namespaces
 make -C k8s rbac
 
+# 4. Установка инфраструктурного umbrella chart
+echo "🏗️ Установка infrastructure umbrella chart..."
+make -C k8s infra-local
+
 echo "✅ Локальное окружение успешно настроено!"
-echo "💡 Проверьте статус: kubectl get nodes"
+echo "💡 Проверьте статус: kubectl get pods -A"

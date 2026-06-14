@@ -40,48 +40,13 @@ project:
 
 # --- СПИСОК ПРИЛОЖЕНИЙ ---
 applications:
-  # 1. Инфраструктурные сервисы (устанавливаются первыми)
-  - name: "infra-argocd"
+  # 1. Umbrella chart: все инфраструктурные сервисы в одной зависимосте
+  #    Управляется через k8s/charts/infrastructure/ с upstream-зависимостями
+  - name: "infrastructure"
     namespace: "argocd"
     project: "nestjs-microservices"
-    chart: "infra-services/argocd"
-    valuesFile: "values.yaml"
-
-  - name: "infra-cert-manager"
-    namespace: "cert-manager"
-    project: "nestjs-microservices"
-    chart: "infra-services/cert-manager"
-    valuesFile: "values.yaml"
-
-  - name: "infra-ingress-nginx"
-    namespace: "ingress-nginx"
-    project: "nestjs-microservices"
-    chart: "infra-services/ingress-nginx"
-    valuesFile: "values.yaml"
-
-  - name: "infra-external-dns"
-    namespace: "external-dns"
-    project: "nestjs-microservices"
-    chart: "infra-services/external-dns"
-    valuesFile: "values.yaml"
-
-  - name: "infra-metrics-server"
-    namespace: "kube-system"
-    project: "nestjs-microservices"
-    chart: "infra-services/metrics-server"
-    valuesFile: "values.yaml"
-
-  - name: "infra-cluster-autoscaler"
-    namespace: "kube-system"
-    project: "nestjs-microservices"
-    chart: "infra-services/cluster-autoscaler"
-    valuesFile: "values.yaml"
-
-  - name: "infra-external-secrets"
-    namespace: "external-secrets"
-    project: "nestjs-microservices"
-    chart: "infra-services/external-secrets"
-    valuesFile: "values.yaml"
+    chart: "infrastructure"
+    valuesFile: "values-production.yaml"
 
   # 2. Бизнес-приложения (примеры микросервисов)
   - name: "app-api-gateway"

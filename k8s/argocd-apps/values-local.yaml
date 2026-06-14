@@ -15,12 +15,12 @@ project:
       server: "https://kubernetes.default.svc"
 
 applications:
-  # Устанавливаем только базовые сервисы для local
-  - name: "infra-metrics-server"
-    namespace: "kube-system"
+  # Umbrella chart — все инфраструктурные сервисы (core только для local)
+  - name: "infrastructure"
+    namespace: "argocd"
     project: "nestjs-microservices"
-    chart: "infra-services/metrics-server"
-    valuesFile: "values.yaml"
+    chart: "infrastructure"
+    valuesFile: "values-local.yaml"
 
   - name: "app-api-gateway-local"
     namespace: "nestjs-local"

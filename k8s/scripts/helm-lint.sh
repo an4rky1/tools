@@ -34,12 +34,11 @@ lint_chart "charts/base-service" "charts/base-service/values.yaml"
 lint_chart "charts/base-service" "charts/base-service/values-local.yaml"
 lint_chart "charts/base-service" "charts/base-service/values-production.yaml"
 
-# 2. Линтинг инфраструктурных чартов
-for dir in charts/infra-services/*/; do
-  if [ -f "$dir/values.yaml" ]; then
-    lint_chart "$dir" "$dir/values.yaml"
-  fi
-done
+# 2. Линтинг umbrella infrastructure чарта
+if [ -f "charts/infrastructure/values.yaml" ]; then
+  lint_chart "charts/infrastructure" "charts/infrastructure/values.yaml"
+  lint_chart "charts/infrastructure" "charts/infrastructure/values-local.yaml"
+fi
 
 # 3. Линтинг чарта ArgoCD App of Apps
 lint_chart "charts/argocd-apps" "charts/argocd-apps/values.yaml"

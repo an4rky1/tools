@@ -1,0 +1,14 @@
+🎯 Infrastructure Umbrella Chart — {{ .Chart.Version }}
+
+Установлены компоненты:
+{{- range $name, $dep := .Values }}
+{{- if kindIs "map" $dep }}{{ if $dep.enabled }}
+  ✅ {{ $name }}
+{{- end }}{{ end }}
+{{- end }}
+
+Проверьте статус:
+  kubectl get pods -A
+
+Локальный запуск:
+  minikube tunnel  # для доступа к LoadBalancer сервисам

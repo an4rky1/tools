@@ -1,0 +1,373 @@
+# ============================================================================
+# VALUES: Infrastructure Umbrella (Production)
+# ОПИСАНИЕ: Базовые значения для production-окружения (EKS)
+# ВЕРСИЯ: 2.0.0
+# ============================================================================
+
+namespaces:
+  create: true
+  podSecurityStandard: restricted
+  list:
+    - argocd
+    - cert-manager
+    - ingress-nginx
+    - external-dns
+    - external-secrets
+    - kyverno
+    - velero
+    - istio-system
+
+# ============================================================================
+# CORE
+# ============================================================================
+
+argo-cd:
+  enabled: true
+  global:
+    domain: "argocd.example.com"
+  server:
+    replicas: 2
+    extraArgs:
+      - --insecure
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+  controller:
+    replicas: 1
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+  repoServer:
+    replicas: 2
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+  configs:
+    params:
+      server.insecure: true
+      server.disable.auth: false
+    rbac:
+      policy.csv: |
+        p, role:readonly, applications, get, */*, allow
+        g, org-admin, role:admin
+      scopes: "[groups]"
+  redis:
+    enabled: true
+    metrics:
+      enabled: true
+
+cert-manager:
+  enabled: true
+  installCRDs: true
+  replicaCount: 3
+  webhook:
+    replicaCount: 3
+  cainjector:
+    replicaCount: 3
+  prometheus:
+    enabled: true
+    servicemonitor:
+      enabled: true
+  global:
+    leaderElection:
+      namespace: "cert-manager"
+
+ingress-nginx:
+  enabled: true
+  controller:
+    replicaCount: 2
+    kind: Deployment
+    service:
+      type: LoadBalancer
+      annotations:
+        service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+        service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: "ip"
+        service.beta.kubernetes.io/aws-load-balancer-scheme: "internet-facing"
+        service.beta.kubernetes.io/aws-load-balancer-proxy-protocol: "*"
+    config:
+      use-proxy-protocol: "true"
+      compute-full-forwarded-for: "true"
+      use-forwarded-headers: "true"
+      proxy-body-size: "10m"
+      proxy-read-timeout: "60"
+      proxy-send-timeout: "60"
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+        scrapeInterval: 30s
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+external-secrets:
+  enabled: true
+  installCRDs: true
+  replicaCount: 2
+  serviceAccount:
+    create: true
+    name: "external-secrets"
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-external-secrets-role"
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+metrics-server:
+  enabled: true
+  args:
+    - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+    - --kubelet-insecure-tls=false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  metrics:
+    enabled: true
+
+# ============================================================================
+# POLICY
+# ============================================================================
+
+kyverno:
+  enabled: true
+  replicaCount: 2
+  podSecurityStandard: restricted
+  webhooks:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kyverno
+            - velero
+            - argocd
+  features:
+    reports:
+      enabled: true
+    policyExceptions:
+      enabled: true
+  config:
+    resourceFilters:
+      - "[Event, *, *]"
+      - "[*, kube-system, *]"
+      - "[*, kyverno, *]"
+      - "[*, argocd, *]"
+      - "[*, velero, *]"
+      - "[Node, *, *]"
+
+# ============================================================================
+# AWS — локально отключены
+# ============================================================================
+
+external-dns:
+  enabled: true
+  provider: aws
+  policy: sync
+  sources:
+    - ingress
+    - service
+  aws:
+    region: "us-east-1"
+  serviceAccount:
+    create: true
+    name: "external-dns"
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-external-dns-role"
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+
+cluster-autoscaler:
+  enabled: true
+  autoDiscovery:
+    clusterName: "nestjs-prod-eks"
+  awsRegion: "us-east-1"
+  extraArgs:
+    skip-nodes-with-system-pods: "true"
+    scale-down-unneeded-time: "2m"
+    scale-down-delay-after-add: "5m"
+  rbac:
+    serviceAccount:
+      create: true
+      name: "cluster-autoscaler"
+      annotations:
+        eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-cluster-autoscaler-role"
+  serviceMonitor:
+    enabled: true
+
+karpenter:
+  enabled: true
+  serviceAccount:
+    create: true
+    name: karpenter
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-karpenter-controller-role"
+  settings:
+    aws:
+      interruptionQueueName: "nestjs-microservices-karpenter-interruption"
+    clusterName: "nestjs-prod-eks"
+    clusterEndpoint: ""
+  replicas: 2
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+velero:
+  enabled: true
+  namespace:
+    name: velero
+  credentials:
+    useSecret: false
+    existingSecret: ""
+  configuration:
+    provider: aws
+    backupStorageLocation:
+      name: default
+      bucket: nestjs-microservices-velero-backups-123456789012
+      config:
+        region: us-east-1
+        kmsKeyId: ""
+    volumeSnapshotLocation:
+      name: default
+      config:
+        region: us-east-1
+  serviceAccount:
+    server:
+      create: true
+      name: velero
+      annotations:
+        eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/nestjs-microservices-velero-role"
+  initContainers:
+    - name: velero-plugin-for-aws
+      image: velero/velero-plugin-for-aws:v1.9.0
+      volumeMounts:
+        - mountPath: /target
+          name: plugins
+  schedules:
+    daily:
+      disabled: false
+      schedule: "0 2 * * *"
+      template:
+        ttl: "720h"
+        includedNamespaces:
+          - nestjs-production
+          - monitoring
+        includedResources:
+          - deployments
+          - statefulsets
+          - configmaps
+          - secrets
+          - pvc
+        storageLocation: default
+        volumeSnapshotLocations:
+          - default
+    weekly-full:
+      disabled: false
+      schedule: "0 3 * * 0"
+      template:
+        ttl: "2160h"
+        includedNamespaces:
+          - nestjs-production
+          - monitoring
+        snapshotMoveData: true
+        storageLocation: default
+        volumeSnapshotLocations:
+          - default
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8085"
+  metrics:
+    enabled: true
+  podVolumeRestore: {}
+
+# ============================================================================
+# SERVICE MESH
+# ============================================================================
+
+istiod:
+  enabled: true
+  global:
+    meshID: "nestjs-mesh"
+    multiCluster:
+      clusterName: "nestjs-prod-eks"
+    proxy:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+  meshConfig:
+    enableTracing: true
+    extensionProviders:
+      - name: "opentelemetry"
+        opentelemetry:
+          port: 4317
+          service: "otel-collector.monitoring.svc.cluster.local"
+    defaultConfig:
+      tracing:
+        sampling: 100
+        zipkin:
+          address: "otel-collector.monitoring.svc.cluster.local:9411"
+      proxyMetadata:
+        ISTIO_META_DNS_CAPTURE: "true"
+        ISTIO_META_DNS_AUTO_ALLOCATE: "true"
+    accessLogFile: /dev/stdout
+    accessLogEncoding: JSON
+    enableEnvoyAccessLogService: true
+    outboundTrafficPolicy:
+      mode: REGISTRY_ONLY
+  pilot:
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+    autoscaleEnabled: true
+    autoscaleMin: 2
+    autoscaleMax: 5
+    env:
+      PILOT_ENABLE_ALPHA_GATEWAY_API: false
+      PILOT_ENABLE_K8S_SELECT_WORKLOAD_ENTRIES: false
+
+istio-ingress:
+  enabled: true
+  service:
+    type: LoadBalancer
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-type: nlb
+      service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+      service.beta.kubernetes.io/aws-load-balancer-cross-zone-load-balancing-enabled: "true"
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi

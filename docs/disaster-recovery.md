@@ -131,7 +131,8 @@ terraform apply
 helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts
 helm upgrade --install velero vmware-tanzu/velero \
   --namespace velero --create-namespace \
-  --values k8s/charts/infra-services/velero/values.yaml
+  --values k8s/charts/infrastructure/values.yaml \
+  --set velero.enabled=true
 ```
 
 ### Бэкап / Восстановление

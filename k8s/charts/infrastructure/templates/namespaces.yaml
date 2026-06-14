@@ -1,0 +1,19 @@
+# ============================================================================
+# TEMPLATE: Namespaces
+# ОПИСАНИЕ: Создание неймспейсов для инфраструктурных сервисов
+# ВЕРСИЯ: 2.0.0
+# ============================================================================
+{{- if .Values.namespaces.create }}
+{{- range $ns := .Values.namespaces.list }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $ns }}
+  labels:
+    name: {{ $ns }}
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: infrastructure
+    pod-security.kubernetes.io/enforce: {{ $.Values.namespaces.podSecurityStandard }}
+---
+{{- end }}
+{{- end }}

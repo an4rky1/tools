@@ -4,7 +4,7 @@
 # ВЕРСИЯ: 1.0.0
 # ============================================================================
 
-.PHONY: help build up down scan push clean
+.PHONY: help build up down scan push clean minikube-start minikube-stop
 
 # Переменные по умолчанию
 TAG ?= local-dev
@@ -29,6 +29,12 @@ scan: ## Сканирование образа на уязвимости (тре
 
 push: ## Отправка образа в AWS ECR (требует настроенных AWS креденшалов)
 	@AWS_REGION=$(REGION) AWS_ACCOUNT_ID=$(ACCOUNT) ./scripts/push-to-ecr.sh $(TAG)
+
+minikube-start: ## Запуск Minikube
+	@./minikube/start.sh
+
+minikube-stop: ## Остановка Minikube
+	@./minikube/stop.sh
 
 clean: ## Удаление всех образов nestjs-* и остановка контейнеров
 	@make down

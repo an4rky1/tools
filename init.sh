@@ -22,7 +22,7 @@ mkdir -p infra/policies/service-role-policies
 mkdir -p infra/scripts
 
 mkdir -p k8s/charts/base-service/templates
-mkdir -p k8s/charts/infra-services/{argocd,cert-manager,ingress-nginx,external-dns,metrics-server,cluster-autoscaler,external-secrets}
+mkdir -p k8s/charts/infrastructure/templates
 mkdir -p k8s/argocd-apps/templates
 mkdir -p k8s/manifests/{namespaces,rbac}
 mkdir -p k8s/scripts
@@ -102,13 +102,8 @@ touch infra/{Makefile,.terraform-version,README.md}
 touch k8s/charts/base-service/templates/{_helpers.tpl,deployment.yaml,service.yaml,hpa.yaml,pdb.yaml,serviceaccount.yaml,ingress.yaml,networkpolicy.yaml,configmap.yaml,secret.yaml,NOTES.txt}
 touch k8s/charts/base-service/{values.yaml,values-local.yaml,values-production.yaml,Chart.yaml,README.md}
 
-touch k8s/charts/infra-services/argocd/{values.yaml,README.md}
-touch k8s/charts/infra-services/cert-manager/{values.yaml,README.md}
-touch k8s/charts/infra-services/ingress-nginx/{values.yaml,README.md}
-touch k8s/charts/infra-services/external-dns/{values.yaml,README.md}
-touch k8s/charts/infra-services/metrics-server/{values.yaml,README.md}
-touch k8s/charts/infra-services/cluster-autoscaler/{values.yaml,README.md}
-touch k8s/charts/infra-services/external-secrets/{values.yaml,README.md}
+touch k8s/charts/infrastructure/{Chart.yaml,values.yaml,values-local.yaml,values-production.yaml}
+touch k8s/charts/infrastructure/templates/{namespaces.yaml,NOTES.txt}
 
 touch k8s/argocd-apps/templates/{_helpers.tpl,application.yaml,project.yaml,app-of-apps.yaml}
 touch k8s/argocd-apps/{values.yaml,values-local.yaml,values-production.yaml,Chart.yaml,README.md}

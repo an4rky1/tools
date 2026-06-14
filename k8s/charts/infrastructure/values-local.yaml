@@ -1,0 +1,148 @@
+# ============================================================================
+# VALUES: Infrastructure Umbrella (Local / Minikube)
+# ОПИСАНИЕ: Для локальной разработки — только core-компоненты.
+#            AWS-специфичные и mesh-компоненты отключены.
+# ВЕРСИЯ: 2.0.0
+# ============================================================================
+
+namespaces:
+  create: true
+  podSecurityStandard: privileged
+  list:
+    - argocd
+    - cert-manager
+    - ingress-nginx
+    - external-secrets
+
+# ============================================================================
+# CORE — включены для local
+# ============================================================================
+
+argo-cd:
+  enabled: true
+  global:
+    domain: "argocd.local"
+  server:
+    replicas: 1
+    extraArgs:
+      - --insecure
+    metrics:
+      enabled: false
+      serviceMonitor:
+        enabled: false
+  controller:
+    replicas: 1
+    metrics:
+      enabled: false
+  repoServer:
+    replicas: 1
+    metrics:
+      enabled: false
+  configs:
+    params:
+      server.insecure: true
+      server.disable.auth: false
+    rbac:
+      policy.csv: |
+        p, role:readonly, applications, get, */*, allow
+        g, org-admin, role:admin
+      scopes: "[groups]"
+  redis:
+    enabled: true
+    metrics:
+      enabled: false
+
+cert-manager:
+  enabled: true
+  installCRDs: true
+  replicaCount: 1
+  webhook:
+    replicaCount: 1
+  cainjector:
+    replicaCount: 1
+  prometheus:
+    enabled: false
+    servicemonitor:
+      enabled: false
+  global:
+    leaderElection:
+      namespace: "cert-manager"
+
+ingress-nginx:
+  enabled: true
+  controller:
+    replicaCount: 1
+    kind: Deployment
+    service:
+      type: NodePort
+    config:
+      proxy-body-size: "10m"
+      proxy-read-timeout: "60"
+      proxy-send-timeout: "60"
+    metrics:
+      enabled: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+external-secrets:
+  enabled: false
+  installCRDs: false
+  replicaCount: 1
+  serviceAccount:
+    create: true
+    name: "external-secrets"
+  metrics:
+    enabled: false
+
+metrics-server:
+  enabled: true
+  args:
+    - --kubelet-preferred-address-types=InternalIP,ExternalIP,Hostname
+    - --kubelet-insecure-tls=true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+  metrics:
+    enabled: false
+
+# ============================================================================
+# POLICY — отключены для локальной разработки
+# ============================================================================
+
+kyverno:
+  enabled: false
+
+# ============================================================================
+# AWS — отключены (локально не работают)
+# ============================================================================
+
+external-dns:
+  enabled: false
+
+cluster-autoscaler:
+  enabled: false
+
+karpenter:
+  enabled: false
+
+velero:
+  enabled: false
+
+# ============================================================================
+# SERVICE MESH — отключен (Minikube не тянет)
+# ============================================================================
+
+istiod:
+  enabled: false
+
+istio-ingress:
+  enabled: false

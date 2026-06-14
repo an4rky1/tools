@@ -17,6 +17,7 @@ crash.log
 *.kubeconfig
 charts/*/charts/
 charts/*/templates/NOTES.txt
+charts/*/Chart.lock
 
 # --- Node.js / NestJS ---
 node_modules/
