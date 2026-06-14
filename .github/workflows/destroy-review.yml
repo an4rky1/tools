@@ -25,7 +25,7 @@ jobs:
     if: github.event.pull_request.merged == true || contains(github.event.pull_request.labels.*.name, 'deploy-review')
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Environment
         uses: ./.github/actions/setup-environment
