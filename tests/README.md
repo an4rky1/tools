@@ -19,8 +19,8 @@ tests/
 │   ├── required_labels_test.rego
 │   ├── resource_limits_test.rego
 │   └── opa_test.sh
-└── integration/         # Интеграционные тесты (LocalStack)
-    └── localstack_test.sh
+└── integration/         # Интеграционные тесты (MiniStack)
+    └── ministack_test.sh
 ```
 
 ## Запуск
@@ -32,8 +32,8 @@ cd tests/kubernetes && ./policy_test.sh
 # OPA (Rego-политики)
 cd tests/security && ./opa_test.sh
 
-# LocalStack (интеграционные)
-cd tests/integration && ./localstack_test.sh
+# MiniStack (интеграционные)
+cd tests/integration && ./ministack_test.sh
 
 # Terratest (Go — требует AWS credentials)
 cd tests/terraform && go test -v -timeout 30m

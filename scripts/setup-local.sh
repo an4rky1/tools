@@ -9,8 +9,20 @@ set -euo pipefail
 
 echo "🚀 Запуск настройки локального окружения..."
 
-# 1. Запуск LocalStack
-echo "📦 Запуск LocalStack..."
+# 1. Запуск MiniStack
+echo "📦 Запуск MiniStack..."
+make -C docker ministack-up
+echo "⏳ Ожидание готовности MiniStack API..."
+timeout 60 bash -c 'until curl -s -o /dev/null -w "%{http_code}" http://localhost:4566/_ministack/health | grep -q "200"; do sleep 2; done'
+if [ $? -eq 0 ]; then
+  echo "✅ MiniStack успешно запущен и готов к работе."
+else
+  echo "❌ MiniStack не ответил в течение 60 секунд. Проверьте логи docker."
+  exit 1
+fi
+
+# 2. Запуск микросервисов
+echo "🚀 Запуск микросервисов..."
 make -C docker up
 
 # 2. Запуск Minikube

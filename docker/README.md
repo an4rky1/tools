@@ -9,7 +9,7 @@ docker/
 ├── services/               # Dockerfile и compose-файлы для сервисов
 │   ├── nestjs-base/        # Универсальный multi-stage образ
 │   └── docker-compose.services.yml # Локальная оркестрация
-├── localstack/             # Эмуляция AWS сервисов
+├── ministack/             # Эмуляция AWS сервисов
 ├── minikube/               # Скрипты управления локальным K8s
 ├── scripts/                # Утилиты сборки, сканирования и очистки
 ├── Makefile                # Оркестратор Docker-команд

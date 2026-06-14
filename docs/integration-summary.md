@@ -21,8 +21,8 @@
 2. **Маршрутизация**: OTEL Collector перенаправляет метрики в `Prometheus`, трейсы в `Jaeger`, а логи (собранные `Promtail`) — в `Loki`.
 3. **Визуализация и алертинг**: `Grafana` агрегирует данные через дашборды. При превышении порогов (например, 5xx ошибки > 5%) `Alertmanager` отправляет уведомление в Slack.
 
-## 4. Локальная разработка (LocalStack ↔ AWS)
+## 4. Локальная разработка (MiniStack ↔ AWS)
 
 - Один и тот же код Terraform (`infra/modules/`) используется для обоих окружений.
 - Различия инкапсулированы в `infra/environments/local/provider.tf` (endpoint overrides на `localhost:4566`) и `terraform.tfvars` (размеры инстансов `t3.micro` вместо `m5.xlarge`).
-- Скрипт `docker/localstack/init-aws.sh` автоматически создает эмуляцию S3, Secrets Manager и DynamoDB при запуске `make setup-local`.
+- Скрипт `docker/ministack/init-aws.sh` автоматически создает эмуляцию S3, Secrets Manager и DynamoDB при запуске `make setup-local`.

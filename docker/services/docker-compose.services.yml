@@ -1,10 +1,9 @@
 # ============================================================================
 # COMPOSE: NestJS Microservices Local Development
 # ОПИСАНИЕ: Оркестрация локальных микросервисов для разработки
-# ВЕРСИЯ: 1.0.0
-# ПРИНЦИП: Использование локальных образов, маппинг портов, зависимости от LocalStack
+# ВЕРСИЯ: 2.0.0
+# ПРИНЦИП: Микросервисы подключаются к MiniStack + реальным Postgres/Redis
 # ============================================================================
-version: "3.8"
 
 services:
   # ----------------------------------------------------------------------------
@@ -12,7 +11,7 @@ services:
   # ----------------------------------------------------------------------------
   api-gateway:
     build:
-      context: ../.. # Контекст - корень репозитория для доступа ко всему коду
+      context: ../..
       dockerfile: docker/services/nestjs-base/Dockerfile
     container_name: nestjs-api-gateway
     ports:
@@ -41,12 +40,13 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3000
-      - DATABASE_HOST=localstack # LocalStack эмулирует RDS
-      - DATABASE_PORT=4566
-      - REDIS_HOST=localstack
-      - REDIS_PORT=4566
-    depends_on:
-      - localstack
+      - DATABASE_HOST=ministack-postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USER=admin
+      - DATABASE_PASSWORD=password
+      - DATABASE_NAME=mydb
+      - REDIS_HOST=ministack-redis
+      - REDIS_PORT=6379
     networks:
       - nestjs-network
 
@@ -63,33 +63,15 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=3000
-      - DATABASE_HOST=localstack
-      - DATABASE_PORT=4566
-      - KAFKA_BROKERS=localstack:4566
-    depends_on:
-      - localstack
-    networks:
-      - nestjs-network
-
-  # ----------------------------------------------------------------------------
-  # LOCALSTACK (Эмулятор AWS)
-  # ----------------------------------------------------------------------------
-  localstack:
-    image: localstack/localstack:3.0.2
-    container_name: nestjs-localstack
-    ports:
-      - "4566:4566" # Единый порт для всех сервисов AWS
-    environment:
-      - SERVICES=s3,rds,elasticache,kms,secretsmanager,sqs,sns
-      - DEBUG=1
-      - DOCKER_HOST=unix:///var/run/docker.sock
-    volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock"
-      - "./localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh" # Инициализация при старте
+      - DATABASE_HOST=ministack-postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USER=admin
+      - DATABASE_PASSWORD=password
+      - DATABASE_NAME=mydb
     networks:
       - nestjs-network
 
 networks:
   nestjs-network:
-    driver: bridge
-    name: nestjs-local-dev
+    external: true
+    name: nestjs-mini-dev

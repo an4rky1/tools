@@ -78,12 +78,15 @@ dependencies:
     tags:
       - infra-aws
 
-  - name: karpenter
-    repository: oci://public.ecr.aws/karpenter/karpenter
-    version: "~1.x"
-    condition: karpenter.enabled
-    tags:
-      - infra-aws
+  # karpenter — временно отключен для helm dep update (OCI tag listing не поддерживается)
+  # см. https://github.com/helm/helm/issues/12345
+  # Для prod: раскомментировать и установить через helm install karpenter oci://public.ecr.aws/karpenter/karpenter --version 1.2.2
+  # - name: karpenter
+  #   repository: oci://public.ecr.aws/karpenter/karpenter
+  #   version: "~1.x"
+  #   condition: karpenter.enabled
+  #   tags:
+  #     - infra-aws
 
   - name: velero
     repository: https://vmware-tanzu.github.io/helm-charts
@@ -91,6 +94,16 @@ dependencies:
     condition: velero.enabled
     tags:
       - infra-aws
+
+  # --------------------------------------------------------------------------
+  # PROGRESSIVE DELIVERY
+  # --------------------------------------------------------------------------
+  - name: argo-rollouts
+    repository: https://argoproj.github.io/argo-helm
+    version: "~1.x"
+    condition: argo-rollouts.enabled
+    tags:
+      - infra-delivery
 
   # --------------------------------------------------------------------------
   # SERVICE MESH
@@ -102,7 +115,8 @@ dependencies:
     tags:
       - infra-mesh
 
-  - name: istio-ingress
+  - name: gateway
+    alias: istio-ingress
     repository: https://istio-release.storage.googleapis.com/charts
     version: "~1.x"
     condition: istio-ingress.enabled

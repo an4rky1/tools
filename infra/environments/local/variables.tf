@@ -36,3 +36,25 @@ variable "common_tags" {
     ManagedBy   = "Terraform"
   }
 }
+
+# --- Переопределения размеров ресурсов для Local ---
+
+variable "db_instance_class" {
+  description = "Тип инстанса RDS для local"
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "db_multi_az" {
+  description = "Включить Multi-AZ для RDS"
+  type        = bool
+  default     = false
+}
+
+variable "cache_node_type" {
+  description = "Тип узла для ElastiCache в local"
+  type        = string
+  default     = "cache.t3.micro"
+}
+
+

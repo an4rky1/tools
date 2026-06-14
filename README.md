@@ -20,7 +20,7 @@ git clone https://github.com/nestjs-microservices/infra.git
 cd infra
 make pre-commit-install
 
-# 2. Запуск локального окружения (LocalStack + Minikube)
+# 2. Запуск локального окружения (MiniStack + Minikube)
 make setup-local
 
 # 3. Валидация и тесты
@@ -40,7 +40,7 @@ devops/
 │   ├── resources/         # Ресурсы (БД, очереди)
 │   ├── systems/           # Системы
 │   └── domains/           # Бизнес-домены
-├── docker/                # Локальная разработка (LocalStack, Minikube)
+├── docker/                # Локальная разработка (MiniStack, Minikube)
 ├── docs/                  # Документация
 │   └── adr/               # 🆕 Architecture Decision Records
 ├── infra/                 # Terraform — AWS инфраструктура
@@ -59,7 +59,7 @@ devops/
 │   ├── terraform/         # Terratest (Go)
 │   ├── kubernetes/        # Conftest (OPA)
 │   ├── security/          # OPA Unit-тесты
-│   └── integration/       # LocalStack интеграционные тесты
+│   └── integration/       # MiniStack интеграционные тесты
 ├── .editorconfig          # 🆕 Единый стиль кодирования
 ├── .markdownlint.json     # 🆕 Линтер Markdown
 ├── .prettierrc.json       # 🆕 Prettier
@@ -91,7 +91,7 @@ make lint                # yamllint + markdownlint
 make test                # Все тесты
 make test-kubernetes     # Conftest (Helm)
 make test-security       # OPA unit-тесты
-make test-integration    # LocalStack
+make test-integration    # MiniStack
 make test-terraform      # Terratest
 make catalog-validate    # Валидация catalog-info.yaml
 make secrets-validate    # Проверка SOPS-секретов

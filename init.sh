@@ -48,7 +48,7 @@ mkdir -p security/policies
 mkdir -p security/scripts
 
 mkdir -p docker/services/nestjs-base
-mkdir -p docker/localstack
+mkdir -p docker/ministack
 mkdir -p docker/minikube
 mkdir -p docker/scripts
 
@@ -95,7 +95,7 @@ touch infra/global/route53/{main.tf,variables.tf,outputs.tf}
 touch infra/global/acm/{main.tf,variables.tf,outputs.tf}
 
 touch infra/policies/service-role-policies/{rds-enhanced-monitoring.json,eks-cni-policy.json}
-touch infra/scripts/{init-localstack.sh,plan.sh,apply.sh,validate.sh}
+touch infra/scripts/{init-ministack.sh,plan.sh,apply.sh,validate.sh}
 touch infra/{Makefile,.terraform-version,README.md}
 
 # --- ФАЗА 2: KUBERNETES ---
@@ -173,7 +173,7 @@ touch security/{Makefile,README.md}
 # --- ФАЗА 6: DOCKER / LOCAL DEV ---
 touch docker/services/nestjs-base/{Dockerfile,.dockerignore,healthcheck.sh,README.md}
 touch docker/services/docker-compose.services.yml
-touch docker/localstack/{docker-compose.yml,init-aws.sh,README.md}
+touch docker/ministack/{docker-compose.yml,init-aws.sh,README.md}
 touch docker/minikube/{start.sh,stop.sh,README.md}
 touch docker/scripts/{build-all.sh,push-to-ecr.sh,scan-images.sh,cleanup.sh}
 touch docker/{Makefile,README.md}
@@ -221,7 +221,7 @@ touch secrets/README.md
 touch tests/terraform/{vpc_test.go,eks_test.go,go.mod}
 touch tests/kubernetes/{conftest_helm.yaml,policy_test.sh}
 touch tests/security/{opa_test.sh}
-touch tests/integration/{localstack_test.sh}
+touch tests/integration/{ministack_test.sh}
 touch tests/README.md
 
 # --- ФАЗА 12: ADR ---

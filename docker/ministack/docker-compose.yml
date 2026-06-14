@@ -1,0 +1,61 @@
+# ============================================================================
+# COMPOSE: MiniStack AWS Emulator + Redis + Postgres
+# ОПИСАНИЕ: Полноценная локальная эмуляция AWS сервисов через MiniStack
+# ВЕРСИЯ: 2.0.0
+# ПРИНЦИП: MiniStack + реальные контейнеры Postgres/Redis (не заглушки)
+# ============================================================================
+
+services:
+  ministack:
+    image: ministackorg/ministack:latest
+    container_name: ministack
+    ports:
+      - "4566:4566"
+    environment:
+      - DOCKER_NETWORK=ministack_default
+      - EKS_BASE_PORT=16443
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh:ro"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_ministack/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  ministack-redis:
+    image: redis:7-alpine
+    container_name: ministack-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  ministack-postgres:
+    image: postgres:15-alpine
+    container_name: ministack-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    networks:
+      - default
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d mydb"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+networks:
+  default:
+    name: nestjs-mini-dev

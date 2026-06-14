@@ -8,7 +8,7 @@ apiVersion: v2
 name: base-service
 description: A Helm chart for NestJS microservices with HA, security, and observability defaults
 type: application
-version: 1.0.0
+version: 1.0.1
 appVersion: "1.0.0"
 
 # Зависимости будут добавлены на уровне ArgoCD App of Apps или в values,

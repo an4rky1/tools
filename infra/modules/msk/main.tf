@@ -18,10 +18,6 @@ default.replication.factor = 3
 min.insync.replicas = 2
 log.retention.hours = 168
 PROPERTIES
-
-  tags = merge(var.common_tags, {
-    Name = "${var.project_name}-msk-config"
-  })
 }
 
 # ----------------------------------------------------------------------------

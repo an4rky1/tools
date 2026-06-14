@@ -1,8 +1,8 @@
 # ============================================================================
-# ОКРУЖЕНИЕ: LOCAL - ОСНОВНАЯ КОНФИГУРАЦИЯ
-# ОПИСАНИЕ: Сборка всех модулей инфраструктуры в единый граф для LocalStack
-# ВЕРСИЯ: 1.0.0
-# ПРИНЦИП: Модули не знают об окружении, все переопределения здесь
+# ОКРУЖЕНИЕ: LOCAL
+# ОПИСАНИЕ: Инфраструктура для локальной разработки через MiniStack.
+#            EKS заменён на Kind-кластер. MSK/ALB отключены.
+# ВЕРСИЯ: 2.0.0
 # ============================================================================
 
 # ----------------------------------------------------------------------------
@@ -13,7 +13,7 @@ module "vpc" {
 
   project_name       = var.project_name
   vpc_cidr           = "10.0.0.0/16"
-  availability_zones = ["us-east-1a"] # Single AZ для локальной разработки
+  availability_zones = ["us-east-1a"]
   cluster_name       = var.cluster_name
   enable_nat_gateway = true
   single_nat_gateway = true
@@ -21,51 +21,56 @@ module "vpc" {
 }
 
 # ----------------------------------------------------------------------------
-# 2. ВЫЧИСЛИТЕЛЬНЫЕ РЕСУРСЫ (EKS)
+# 2. SECURITY GROUPS (inline — без модуля, без EKS)
 # ----------------------------------------------------------------------------
-module "eks" {
-  source = "../../modules/eks"
+resource "aws_security_group" "rds" {
+  name        = "${var.project_name}-rds-sg"
+  description = "RDS PostgreSQL — доступ только из VPC"
+  vpc_id      = module.vpc.vpc_id
 
-  project_name            = var.project_name
-  cluster_name            = var.cluster_name
-  cluster_version         = "1.30"
-  vpc_id                  = module.vpc.vpc_id
-  private_subnet_ids      = module.vpc.private_subnet_ids
-  public_subnet_ids       = module.vpc.public_subnet_ids
-  node_instance_type      = var.node_instance_type
-  node_group_desired_size = var.node_group_desired_size
-  node_group_min_size     = var.node_group_min_size
-  node_group_max_size     = var.node_group_max_size
-  enable_fargate_profile           = false # Отключаем Fargate в local для скорости
-  cluster_endpoint_public_access   = true
-  common_tags                      = var.common_tags
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+    description = "PostgreSQL from VPC"
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = merge(var.common_tags, { Name = "${var.project_name}-rds-sg" })
+}
+
+resource "aws_security_group" "elasticache" {
+  name        = "${var.project_name}-elasticache-sg"
+  description = "ElastiCache Redis — доступ только из VPC"
+  vpc_id      = module.vpc.vpc_id
+
+  ingress {
+    from_port   = 6379
+    to_port     = 6379
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+    description = "Redis from VPC"
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = merge(var.common_tags, { Name = "${var.project_name}-elasticache-sg" })
 }
 
 # ----------------------------------------------------------------------------
-# 3. БЕЗОПАСНОСТЬ И ДОСТУП (IAM + SG)
-# ----------------------------------------------------------------------------
-module "iam" {
-  source = "../../modules/iam"
-
-  project_name      = var.project_name
-  aws_account_id    = var.aws_account_id
-  cluster_name      = var.cluster_name
-  oidc_provider_url = module.eks.oidc_provider_url
-  oidc_provider_arn = module.eks.oidc_provider_arn
-  common_tags       = var.common_tags
-}
-
-module "security_groups" {
-  source = "../../modules/security-groups"
-
-  project_name              = var.project_name
-  vpc_id                    = module.vpc.vpc_id
-  cluster_security_group_id = module.eks.cluster_security_group_id
-  common_tags               = var.common_tags
-}
-
-# ----------------------------------------------------------------------------
-# 4. СЕРВИСЫ ДАННЫХ (RDS, ElastiCache, MSK)
+# 3. СЕРВИСЫ ДАННЫХ (RDS, ElastiCache)
 # ----------------------------------------------------------------------------
 resource "random_password" "db" {
   length  = 24
@@ -78,55 +83,59 @@ module "rds" {
   project_name               = var.project_name
   vpc_id                     = module.vpc.vpc_id
   private_subnet_ids         = module.vpc.private_subnet_ids
-  database_security_group_id = module.security_groups.rds_security_group_id
+  database_security_group_id = aws_security_group.rds.id
   db_name                    = "nestjs_db"
   db_username                = "nestjs_admin"
   db_password                = random_password.db.result
   instance_class             = var.db_instance_class
   multi_az                   = var.db_multi_az
-  common_tags                = var.common_tags
+  common_tags = var.common_tags
 }
 
-module "elasticache" {
-  source = "../../modules/elasticache"
+# ElastiCache: single-node Redis cluster via aws_elasticache_cluster
+# (не модуль, т.к. MiniStack не поддерживает DescribeCacheClusters для репликаций)
+resource "aws_elasticache_subnet_group" "redis" {
+  name       = "${var.project_name}-redis-subnet-group"
+  subnet_ids = module.vpc.private_subnet_ids
 
-  project_name            = var.project_name
-  vpc_id                  = module.vpc.vpc_id
-  private_subnet_ids      = module.vpc.private_subnet_ids
-  cache_security_group_id = module.security_groups.elasticache_security_group_id
-  node_type               = var.cache_node_type
-  cluster_mode_enabled    = false
-  common_tags             = var.common_tags
+  tags = merge(var.common_tags, {
+    Name = "${var.project_name}-redis-subnet-group"
+  })
 }
 
-module "msk" {
-  source = "../../modules/msk"
+resource "aws_elasticache_parameter_group" "redis" {
+  name   = "${var.project_name}-redis-params"
+  family = "redis7"
 
-  project_name           = var.project_name
-  vpc_id                 = module.vpc.vpc_id
-  private_subnet_ids     = module.vpc.private_subnet_ids
-  msk_security_group_id  = module.security_groups.msk_security_group_id
-  kafka_version          = "3.5.1"
-  broker_instance_type   = var.msk_broker_instance_type
-  number_of_broker_nodes = var.msk_number_of_brokers
-  common_tags            = var.common_tags
+  parameter {
+    name  = "maxmemory-policy"
+    value = "allkeys-lru"
+  }
+
+  tags = merge(var.common_tags, {
+    Name = "${var.project_name}-redis-params"
+  })
+}
+
+resource "aws_elasticache_cluster" "redis" {
+  cluster_id           = "${var.project_name}-redis"
+  engine               = "redis"
+  engine_version       = "7.0"
+  node_type            = var.cache_node_type
+  num_cache_nodes      = 1
+  subnet_group_name    = aws_elasticache_subnet_group.redis.name
+  security_group_ids   = [aws_security_group.elasticache.id]
+  parameter_group_name = aws_elasticache_parameter_group.redis.name
+  apply_immediately    = true
+
+  tags = merge(var.common_tags, {
+    Name = "${var.project_name}-redis"
+  })
 }
 
 # ----------------------------------------------------------------------------
-# 5. ПЕРИФЕРИЯ (ALB, S3)
+# 4. ХРАНИЛИЩЕ (S3)
 # ----------------------------------------------------------------------------
-module "alb" {
-  source = "../../modules/alb"
-
-  project_name              = var.project_name
-  vpc_id                    = module.vpc.vpc_id
-  public_subnet_ids         = module.vpc.public_subnet_ids
-  cluster_security_group_id = module.eks.cluster_security_group_id
-  domain_name               = "api.local.example.com"
-  internal                  = false
-  common_tags               = var.common_tags
-}
-
 module "s3_artifacts" {
   source = "../../modules/s3"
 
@@ -134,6 +143,6 @@ module "s3_artifacts" {
   aws_account_id     = var.aws_account_id
   environment        = var.environment
   bucket_suffix      = "artifacts"
-  versioning_enabled = false # Отключаем версионирование в local для простоты
+  versioning_enabled = false
   common_tags        = var.common_tags
 }

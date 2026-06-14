@@ -14,9 +14,9 @@ help: ## Показать список доступных команд
 	@echo "Доступные команды:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
 
-init: ## Инициализация Terraform и LocalStack (только для ENV=local)
+init: ## Инициализация Terraform и MiniStack (только для ENV=local)
 ifeq ($(ENV),local)
-	@./scripts/init-localstack.sh
+	@./scripts/init-ministack.sh
 else
 	@cd $(DIR) && terraform init -reconfigure
 endif

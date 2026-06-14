@@ -9,7 +9,7 @@ output "primary_endpoint_address" {
 
 output "primary_endpoint_port" {
   description = "Порт primary узла Redis"
-  value       = aws_elasticache_replication_group.main.primary_endpoint_port
+  value       = aws_elasticache_replication_group.main.port
 }
 
 output "reader_endpoint_address" {

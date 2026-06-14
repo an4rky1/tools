@@ -129,7 +129,6 @@ resource "aws_s3_bucket_replication_configuration" "main" {
 
     destination {
       bucket        = var.replication_destination_bucket_arn
-      region        = var.replication_destination_region
       storage_class = "STANDARD"
     }
   }
@@ -147,6 +146,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "main" {
   rule {
     id     = "archive-old-versions"
     status = "Enabled"
+
+    filter {}
 
     noncurrent_version_expiration {
       noncurrent_days = 90 # Полное удаление версий старше 90 дней

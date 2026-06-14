@@ -5,12 +5,12 @@
 # ПРИНЦИП: Делегирование задач в соответствующие поддиректории
 # ============================================================================
 
-.PHONY: help setup-local setup-aws validate-all clean pre-commit-install
+.PHONY: help setup-local setup-aws validate-all clean pre-commit-install destroy-all
 .PHONY: test test-terraform test-kubernetes test-security test-integration
 .PHONY: lint lint-yaml lint-markdown
 .PHONY: catalog-validate catalog-generate
 .PHONY: secrets-validate secrets-encrypt secrets-decrypt
-.PHONY: platform-generate docs-adr
+.PHONY: platform-generate docs-adr helm-bump mesh-install mesh-uninstall
 
 # Переменные по умолчанию
 ENV ?= local
@@ -73,9 +73,9 @@ test-security: ## OPA test — unit-тесты Rego-политик
 	@echo "🧪 OPA: тестирование политик..."
 	@./tests/security/opa_test.sh
 
-test-integration: ## Интеграционные тесты LocalStack
-	@echo "🧪 Интеграционные тесты LocalStack..."
-	@./tests/integration/localstack_test.sh
+test-integration: ## Интеграционные тесты MiniStack
+	@echo "🧪 Интеграционные тесты MiniStack..."
+	@./tests/integration/ministack_test.sh
 
 # ============================================================================
 # CATALOG
@@ -136,7 +136,29 @@ platform-generate: ## Генерация Crossplane Composition документ
 	done
 
 # ============================================================================
-# DOCS
+# HELM
+# ============================================================================
+
+helm-bump: ## Bump patch version of base-service Helm chart
+	@./scripts/helm-version-bump.sh
+
+# ============================================================================
+# SERVICE MESH
+# ============================================================================
+
+mesh-install: ## Install Istio service mesh
+	@helm repo add istio https://istio-release.storage.googleapis.com/charts || true
+	@helm repo update
+	@helm install istio-base istio/base -n istio-system --create-namespace
+	@helm install istiod istio/istiod -n istio-system --wait
+	@helm install istio-ingressgateway istio/gateway -n istio-system --wait
+
+mesh-uninstall: ## Uninstall Istio service mesh
+	@helm uninstall istio-ingressgateway -n istio-system || true
+	@helm uninstall istiod -n istio-system || true
+	@helm uninstall istio-base -n istio-system || true
+	@helm repo remove istio || true
+# ============================================================================
 # ============================================================================
 
 docs-adr: ## Показать список Architecture Decision Records
@@ -159,3 +181,14 @@ clean: ## Очистка всех временных файлов и остан�
 	@rm -rf .terraform/ || true
 	@rm -f tfplan || true
 	@echo "✅ Очистка завершена."
+
+
+# ============================================================================
+# DESTROY
+# ============================================================================
+
+destroy-all: ## Destroy all Terraform environments (prod and dr)
+	@echo "💥 Destroying production and DR environments..."
+	@cd infra/environments/production && terraform init -backend=false && terraform destroy -auto-approve
+	@cd infra/environments/dr && terraform init -backend=false && terraform destroy -auto-approve
+	@echo "✅ Destroy complete."

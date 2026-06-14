@@ -43,6 +43,8 @@ variable "cluster_mode_enabled" {
   default     = false
 }
 
+
+
 variable "common_tags" {
   description = "Общие теги для ресурсов"
   type        = map(string)

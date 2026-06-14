@@ -4,7 +4,7 @@
 # ВЕРСИЯ: 1.0.0
 # ============================================================================
 
-.PHONY: help build up down scan push clean minikube-start minikube-stop
+.PHONY: help build up down scan push clean minikube-start minikube-stop ministack-up ministack-down
 
 # Переменные по умолчанию
 TAG ?= local-dev
@@ -18,7 +18,7 @@ help: ## Показать список доступных команд
 build: ## Сборка всех локальных образов
 	@./scripts/build-all.sh $(TAG)
 
-up: ## Запуск стека микросервисов и LocalStack через docker-compose
+up: ## Запуск стека микросервисов через docker-compose
 	@docker compose -f services/docker-compose.services.yml up -d --build
 
 down: ## Остановка и удаление контейнеров
@@ -36,7 +36,14 @@ minikube-start: ## Запуск Minikube
 minikube-stop: ## Остановка Minikube
 	@./minikube/stop.sh
 
+ministack-up: ## Запуск MiniStack AWS эмулятора
+	@docker compose -f ministack/docker-compose.yml up -d
+
+ministack-down: ## Остановка и удаление контейнеров MiniStack
+	@docker compose -f ministack/docker-compose.yml down
+
 clean: ## Удаление всех образов nestjs-* и остановка контейнеров
 	@make down
+	@make ministack-down || true
 	@docker rmi $$(docker images -q "nestjs-*") 2>/dev/null || true
 	@echo "🧹 Локальные образы NestJS очищены."

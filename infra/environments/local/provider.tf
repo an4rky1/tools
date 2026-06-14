@@ -27,14 +27,17 @@ terraform {
 provider "aws" {
   region = "us-east-1"
 
-  # Фиктивные креденшалы для LocalStack
+  # Фиктивные креденшалы для MiniStack
   access_key = "test"
   secret_key = "test"
 
-  # Отключаем проверки, которые падают при работе с LocalStack
+  # Отключаем проверки, которые падают при работе с эмулятором
   skip_credentials_validation = true
   skip_metadata_api_check     = true
   skip_requesting_account_id  = true
+
+  # MiniStack использует path-style для S3 (не virtual-hosted)
+  s3_use_path_style = true
 
   # Перенаправляем все API-вызовы на локальный эмулятор
   endpoints {
